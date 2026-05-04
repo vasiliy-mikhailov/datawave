@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,23 +52,40 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
 
         columnName = columnName.replaceAll(" ", "_");
 
-        // if new markings are the same as the old markings, skip all of this
-        // they are the same and the markings value has already been validated
-        if (!this.markings.equals(markings)) {
-            if (this.markings.isEmpty()) {
-                // validate the markings
-                markings.toAccessExpression();
-                if (this.markings.isEmpty()) {
-                    // markings were empty, so use the one passed in.
-                    this.markings = markings;
-                }
-            } else {
-                try {
-                    // use combined marking as new markings
-                    this.markings = markingFunctions.combine(this.markings, markings);
-                } catch (MarkingFunctions.Exception e) {
-                    LOGGER.error("Invalid markings {} skipping column {} = {}", markings, columnName, columnTypedValue, e);
-                    return;
+        if (null == this.markings) {
+            this.markings = markings;
+        } else {
+            // if new markings are the same as the old markings, skip all of this
+            // they are the same and the markings value has already been validated
+            if (!this.markings.equals(markings)) {
+                // incoming markings are null so skip remaining logic
+                if (null != markings) {
+                    if (this.markings.isEmpty()) {
+                        // validate the markings
+                        try {
+                            markingFunctions.translateToColumnVisibility(markings);
+                            if (this.markings.isEmpty()) {
+                                // markings were empty, so use the one passed in.
+                                this.markings = markings;
+                            }
+                        } catch (MarkingFunctions.Exception e) {
+                            LOGGER.error("Invalid markings {} skipping column {} = {}", markings, columnName, columnTypedValue, e);
+                            return;
+                        }
+                    } else {
+                        try {
+                            Set<ColumnVisibility> columnVisibilities = Sets.newHashSet();
+                            columnVisibilities.add(markingFunctions.translateToColumnVisibility(this.markings));
+                            columnVisibilities.add(markingFunctions.translateToColumnVisibility(markings));
+                            ColumnVisibility combinedVisibility = markingFunctions.combineVisibilities(columnVisibilities);
+
+                            // use combined marking as new markings
+                            this.markings = markingFunctions.translateFromColumnVisibility(combinedVisibility);
+                        } catch (MarkingFunctions.Exception e) {
+                            LOGGER.error("Invalid markings {} skipping column {} = {}", markings, columnName, columnTypedValue, e);
+                            return;
+                        }
+                    }
                 }
             }
         }
