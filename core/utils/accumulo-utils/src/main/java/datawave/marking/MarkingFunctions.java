@@ -74,7 +74,8 @@ public interface MarkingFunctions<T extends Markings<?>> {
                             visibilities.stream().map(AccessExpressionMarkings::createMarkings).collect(Collectors.toList()));
 
             if (null == accessExpressionMarkings) {
-                // TODO is this correct behavior, does it match other implementations
+                // is this correct behavior, does it match other implementations?
+                // switching to null causes lots of NPEs so leaving this as is
                 return new ColumnVisibility();
             }
 
