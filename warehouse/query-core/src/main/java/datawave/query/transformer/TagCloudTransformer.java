@@ -10,11 +10,11 @@ import org.apache.accumulo.access.AccessExpression;
 import org.apache.accumulo.core.data.Key;
 import org.apache.accumulo.core.data.Value;
 import org.apache.accumulo.core.security.Authorizations;
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import datawave.core.query.logic.BaseQueryLogicTransformer;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.microservice.query.Query;
 import datawave.query.tables.keyword.KeywordQueryState;
@@ -204,7 +204,11 @@ public class TagCloudTransformer extends BaseQueryLogicTransformer<Entry<Key,Val
     @SuppressWarnings("unchecked")
     private void convertAndSetMarkings(TagCloudBase base, AccessExpression visibility) {
         if (visibility != null && !visibility.getExpression().isEmpty()) {
-            base.setMarkings(AccessExpressionUtil.toAccessExpressionMarkings(visibility));
+            try {
+                base.setMarkings(markingFunctions.translateFromColumnVisibility(new ColumnVisibility(visibility.getExpression())));
+            } catch (MarkingFunctions.Exception e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 

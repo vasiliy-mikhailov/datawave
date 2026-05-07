@@ -75,7 +75,7 @@ public class TermInfoAggregation implements Function<Collection<TermInfo>,Discov
                 chosenCount = showReferenceCountInsteadOfTermCount ? referenceCount : termCount;
 
                 try {
-                    AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(ti.vis)); // just to test
+                    markingFunctions.translateFromColumnVisibility(ti.vis); // just to test
                     // parsing
                     columnVisibilities.add(ti.vis);
 

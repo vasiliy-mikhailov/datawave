@@ -2,8 +2,6 @@ package datawave.microservice.accumulo.lookup;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -20,6 +18,7 @@ import org.apache.accumulo.core.data.PartialKey;
 import org.apache.accumulo.core.data.Range;
 import org.apache.accumulo.core.data.Value;
 import org.apache.accumulo.core.security.Authorizations;
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -36,7 +35,6 @@ import org.springframework.util.MultiValueMap;
 import com.google.common.base.Preconditions;
 
 import datawave.accumulo.util.security.UserAuthFunctions;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.marking.SecurityMarking;
@@ -221,7 +219,7 @@ public class LookupService {
                     continue;
                 }
 
-                final Markings<?> markings = AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(k.getColumnVisibility().toString()));
+                final Markings<?> markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(k.getColumnVisibility()));
 
                 final KeyBase responseKey = responseObjectFactory.createKey();
                 responseKey.setRow(currRow);

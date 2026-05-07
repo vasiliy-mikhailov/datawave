@@ -1,8 +1,7 @@
 package datawave.util.keyword;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,11 +10,10 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.commons.lang3.StringUtils;
 
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
-import datawave.marking.Markings;
 
 /**
  * Default implementations for pluggable utilities for generating tag clouds, includes mechanisms to partition keywords into separate tag clouds, combine or
@@ -24,15 +22,24 @@ import datawave.marking.Markings;
 public class DefaultTagCloudUtils implements TagCloudUtils, Serializable {
     private static final long serialVersionUID = 652771994052429009L;
     private static final String MULTI_VALUE_SEPARATOR = ",";
+    private MarkingFunctions<?> markingFunctions;
 
     @Override
-    public Markings<?> generateCombinedVisibility(Set<String> visibilities) {
+    public String generateCombinedVisibility(Set<String> visibilities) {
         if (visibilities == null || visibilities.isEmpty()) {
             return null;
         }
-        Collection<Markings<?>> markings = visibilities.stream().map(v -> AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(v)))
-                        .collect(Collectors.toSet());
-        return (new MarkingFunctions.Default()).combine(markings);
+        try {
+            if (null == markingFunctions) {
+                markingFunctions = MarkingFunctions.Factory.createMarkingFunctions();
+            }
+            // Calculate the columnVisibility for this key from the combiner.
+            ColumnVisibility columnVisibility = markingFunctions
+                            .combineVisibilities(visibilities.stream().map(ColumnVisibility::new).collect(Collectors.toList()));
+            return new String(columnVisibility.getExpression(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

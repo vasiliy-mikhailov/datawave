@@ -10,7 +10,6 @@ import org.apache.accumulo.core.security.Authorizations;
 import com.google.protobuf.InvalidProtocolBufferException;
 
 import datawave.ingest.protobuf.TermWeight;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.query.table.parser.EventKeyValueFactory.EventKeyValue;
 
@@ -57,7 +56,11 @@ public class TermFrequencyKeyValueFactory {
     }
 
     protected static void parseColumnVisibility(TermFrequencyKeyValue tfkv, Key key, Authorizations auths, MarkingFunctions<?> markingFunctions) {
-        tfkv.setMarkings(AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(key.getColumnVisibilityParsed())));
+        try {
+            tfkv.setMarkings(markingFunctions.translateFromColumnVisibilityForAuths(key.getColumnVisibilityParsed(), auths));
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static class TermFrequencyKeyValue extends EventKeyValue {

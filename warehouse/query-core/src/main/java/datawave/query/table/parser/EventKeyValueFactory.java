@@ -1,9 +1,8 @@
 package datawave.query.table.parser;
 
 import org.apache.accumulo.core.data.Key;
-import org.apache.accumulo.core.security.ColumnVisibility;
 
-import datawave.marking.AccessExpressionUtil;
+import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.query.Constants;
@@ -38,8 +37,7 @@ public class EventKeyValueFactory {
     }
 
     protected static void parseColumnVisibility(EventKeyValue event, Key key) {
-        event.setMarkings(AccessExpressionUtil
-                        .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(new ColumnVisibility(key.getColumnVisibility()))));
+        event.setMarkings(AccessExpressionMarkings.createMarkings(key.getColumnVisibility()));
     }
 
     public static class EventKeyValue {

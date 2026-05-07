@@ -1,7 +1,5 @@
 package datawave.modification;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -325,7 +323,11 @@ public class MutableMetadataHandler extends ModificationServiceConfiguration {
         if (vis.isEmpty()) {
             return null;
         }
-        return AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(vis));
+        try {
+            return markingFunctions.translateFromColumnVisibility(new ColumnVisibility(vis));
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void process(AccumuloClient client, ModificationRequestBase request, Map<String,Set<String>> mutableFieldList, Set<Authorizations> userAuths,
@@ -661,7 +663,7 @@ public class MutableMetadataHandler extends ModificationServiceConfiguration {
             if (null == markings || markings.isEmpty())
                 throw new IllegalArgumentException("No security information specified. Security markings must be supplied");
 
-            viz = AccessExpressionUtil.toColumnVisibility(markings.toAccessExpression());
+            viz = markings.toColumnVisibility();
         }
 
         insert(writer, shardId, datatype, eventUid, viz, fieldName, fieldValue, ts, isIndexOnlyField, isIndexed, isReverseIndexed, dataTypes, false,
@@ -872,12 +874,16 @@ public class MutableMetadataHandler extends ModificationServiceConfiguration {
                         continue;
                     }
                 } else {
-                    Markings<?> markings = AccessExpressionUtil
-                                    .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(e.getKey().getColumnVisibilityParsed()));
-                    if (null != oldFieldMarkings && !oldFieldMarkings.equals(markings)) {
-                        log.trace("Skipping key that does not match with markings: {}", e.getKey());
-                        continue;
+                    try {
+                        Markings<?> markings = markingFunctions.translateFromColumnVisibility(e.getKey().getColumnVisibilityParsed());
+                        if (null != oldFieldMarkings && !oldFieldMarkings.equals(markings)) {
+                            log.trace("Skipping key that does not match with markings: {}", e.getKey());
+                            continue;
+                        }
+                    } catch (MarkingFunctions.Exception e2) {
+                        throw new RuntimeException(e2);
                     }
+
                 }
                 results.add(Pair.of(e.getKey(), e.getValue()));
             }

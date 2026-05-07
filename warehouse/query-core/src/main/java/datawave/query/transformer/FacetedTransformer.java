@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.accumulo.core.data.Key;
 import org.apache.accumulo.core.data.Value;
@@ -21,7 +22,6 @@ import datawave.core.query.logic.BaseQueryLogic;
 import datawave.data.type.StringType;
 import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
-import datawave.marking.Markings;
 import datawave.microservice.query.Query;
 import datawave.query.attributes.Attribute;
 import datawave.query.attributes.Attributes;
@@ -37,6 +37,8 @@ import datawave.webservice.result.FacetQueryResponseBase;
 public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Value>,FacetsBase> {
 
     private static final Logger log = Logger.getLogger(FacetedTransformer.class);
+
+    private MarkingFunctions<?> markingFunctions;
 
     /*
      * By default, assume each cell still has the visibility attached to it
@@ -128,7 +130,7 @@ public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Val
 
                     FieldCardinalityBase fc = this.responseObjectFactory.getFieldCardinality();
                     fc.setField(v.getFieldName());
-                    fc.setMarkings(AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(attr.getColumnVisibility())));
+                    fc.setMarkings(markingFunctions.translateFromColumnVisibility(attr.getColumnVisibility()));
                     fc.setColumnVisibility(AccessExpressionUtil.normalize(fc.getMarkings().toAccessExpression()).getExpression());
                     fc.setLower(v.getFloorValue());
                     fc.setUpper(v.getCeilingValue());
@@ -153,7 +155,11 @@ public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Val
 
         final Collection<FieldCardinalityBase> documentFields = buildFacets(documentKey, null, document, eventCV, markingFunctions);
 
-        facetedResponse.setMarkings(AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(eventCV)));
+        try {
+            facetedResponse.setMarkings(markingFunctions.translateFromColumnVisibility(eventCV));
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
         facetedResponse.setFields(new ArrayList<>(documentFields));
 
         // assign an estimate of the event size based on the document size
@@ -167,7 +173,7 @@ public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Val
     @Override
     public BaseQueryResponse createResponse(List<Object> resultList) {
         FacetQueryResponseBase response = responseObjectFactory.getFacetQueryResponse();
-        Collection<Markings<?>> combinedMarkings = new HashSet<>();
+        Collection<String> visibilities = new HashSet<>();
 
         for (Object result : resultList) {
             FacetsBase facet = (FacetsBase) result;
@@ -178,13 +184,28 @@ public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Val
 
             for (FieldCardinalityBase fcb : facet.getFields()) {
                 if (StringUtils.isNotBlank(fcb.getColumnVisibility())) {
-                    combinedMarkings.add(AccessExpressionUtil
-                                    .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(new ColumnVisibility(fcb.getColumnVisibility()))));
+                    visibilities.add(fcb.getColumnVisibility());
                 }
             }
         }
 
-        response.setMarkings((new MarkingFunctions.Default()).combine(combinedMarkings));
+        ColumnVisibility cv;
+        try {
+            if (null == markingFunctions) {
+                markingFunctions = MarkingFunctions.Factory.createMarkingFunctions();
+            }
+            // Calculate the columnVisibility for this key from the combiner.
+            cv = markingFunctions.combineVisibilities(visibilities.stream().map(ColumnVisibility::new).collect(Collectors.toList()));
+        } catch (Exception e) {
+            log.error("Could not create combined columnVisibility for the count", e);
+            return null;
+        }
+
+        try {
+            response.setMarkings(markingFunctions.translateFromColumnVisibility(cv));
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
 
         return response;
     }

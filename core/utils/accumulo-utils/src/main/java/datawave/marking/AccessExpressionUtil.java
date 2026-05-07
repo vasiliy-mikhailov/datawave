@@ -92,17 +92,6 @@ public final class AccessExpressionUtil {
     }
 
     /**
-     * Convert a {@link AccessExpression} to an {@link AccessExpressionMarkings}.
-     *
-     * @param expression
-     *            The AccessExpression to embed in the wrapper class
-     * @return the wrapped access expression
-     */
-    public static AccessExpressionMarkings toAccessExpressionMarkings(AccessExpression expression) {
-        return AccessExpressionMarkings.builder().accessExpression(expression).build();
-    }
-
-    /**
      * Normalize an {@link AccessExpression} by deduplicating and sorting terms. This is the replacement for the old {@code ColumnVisibility.flatten()}
      * behavior.
      *

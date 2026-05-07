@@ -1,7 +1,5 @@
 package datawave.core.query.cachedresults;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -11,10 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.webservice.query.cachedresults.CacheableQueryRow;
@@ -92,7 +90,7 @@ public class CacheableQueryRowReader {
             if (columnToIndexMap.get("_markings_") != null) {
                 String mStr = cachedRowSet.getString(columnToIndexMap.get("_markings_"));
                 if (mStr != null && !mStr.isEmpty()) {
-                    cqfc.setMarkings(AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(mStr)));
+                    cqfc.setMarkings(markingFunctions.translateFromColumnVisibility(new ColumnVisibility(mStr)));
                 }
             }
             if (columnToIndexMap.get("_column_markings_") != null) {
@@ -106,10 +104,10 @@ public class CacheableQueryRowReader {
                     int x = combinedString.lastIndexOf(':');
                     if (x >= 0) {
                         String markingStr = combinedString.substring(0, x);
-                        columnMarkingsMap.put(columnName, AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(markingStr)));
+                        columnMarkingsMap.put(columnName, markingFunctions.translateFromColumnVisibility(new ColumnVisibility(markingStr)));
                         columnVisibilityMap.put(columnName, combinedString.substring(x + 1));
                     } else {
-                        columnMarkingsMap.put(columnName, AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(combinedString)));
+                        columnMarkingsMap.put(columnName, markingFunctions.translateFromColumnVisibility(new ColumnVisibility(combinedString)));
                         columnVisibilityMap.put(columnName, "");
                     }
                 }
@@ -123,6 +121,8 @@ public class CacheableQueryRowReader {
 
         } catch (SQLException e) {
             log.error(e.getMessage(), e);
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
         }
 
         return cqfc;

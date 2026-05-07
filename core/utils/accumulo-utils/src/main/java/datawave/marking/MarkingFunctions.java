@@ -71,14 +71,14 @@ public interface MarkingFunctions<T extends Markings<?>> {
         @Override
         public ColumnVisibility combineVisibilities(Collection<ColumnVisibility> visibilities) {
             AccessExpressionMarkings accessExpressionMarkings = combine(
-                            visibilities.stream().map(vis -> AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(vis)))
-                                            .collect(Collectors.toList()));
+                            visibilities.stream().map(AccessExpressionMarkings::createMarkings).collect(Collectors.toList()));
 
             if (null == accessExpressionMarkings) {
+                // TODO is this correct behavior, does it match other implementations
                 return new ColumnVisibility();
             }
 
-            return AccessExpressionUtil.toColumnVisibility(accessExpressionMarkings.toAccessExpression());
+            return accessExpressionMarkings.toColumnVisibility();
         }
 
         @Override

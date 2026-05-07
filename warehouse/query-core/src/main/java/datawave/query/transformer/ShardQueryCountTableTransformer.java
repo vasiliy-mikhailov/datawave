@@ -47,11 +47,16 @@ public class ShardQueryCountTableTransformer extends BaseQueryLogicTransformer<E
         Long count = untypedEntry.getKey();
         ColumnVisibility vis = untypedEntry.getValue();
 
-        Markings<?> markings = AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(vis));
-
         EventBase e = this.responseObjectFactory.getEvent();
-        e.setMarkings(markings);
 
+        Markings<?> markings;
+        try {
+            markings = markingFunctions.translateFromColumnVisibility(vis);
+        } catch (MarkingFunctions.Exception ex) {
+            throw new RuntimeException(ex);
+        }
+
+        e.setMarkings(markings);
         FieldBase field = this.makeField(COUNT_CELL, markings, vis, System.currentTimeMillis(), count);
         e.setMarkings(markings);
 

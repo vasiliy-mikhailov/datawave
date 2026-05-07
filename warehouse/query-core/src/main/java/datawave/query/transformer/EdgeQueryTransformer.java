@@ -16,7 +16,6 @@ import datawave.edge.model.EdgeModelFields;
 import datawave.edge.util.EdgeKey;
 import datawave.edge.util.EdgeValue;
 import datawave.edge.util.EdgeValueHelper;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.query.Query;
@@ -37,12 +36,11 @@ public class EdgeQueryTransformer extends EdgeQueryTransformerSupport<Entry<Key,
         EdgeKey edgeKey = EdgeKey.decode(entry.getKey());
         Value value = entry.getValue();
 
-        EdgeBase edge = (EdgeBase) this.responseObjectFactory.getEdge();
+        EdgeBase edge = this.responseObjectFactory.getEdge();
 
         boolean statsEdge = edgeKey.isStatsKey();
         try {
-            Markings<?> markings = AccessExpressionUtil
-                            .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(new ColumnVisibility(edgeKey.getColvis())));
+            Markings<?> markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(edgeKey.getColvis()));
             edge.setMarkings(markings);
             edge.setEdgeType(edgeKey.getType());
             edge.setEdgeRelationship(edgeKey.getRelationship());

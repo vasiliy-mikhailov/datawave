@@ -18,7 +18,6 @@ import datawave.core.query.cachedresults.CacheableLogic;
 import datawave.core.query.logic.BaseQueryLogic;
 import datawave.core.query.logic.BaseQueryLogicTransformer;
 import datawave.ingest.protobuf.Uid;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.query.Query;
@@ -67,7 +66,12 @@ public class ShardIndexQueryTransformer extends BaseQueryLogicTransformer<Entry<
 
         EventBase event = responseObjectFactory.getEvent();
         ColumnVisibility columnVisibility = new ColumnVisibility(entry.getKey().getColumnVisibility());
-        Markings<?> markings = AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(columnVisibility));
+        Markings<?> markings;
+        try {
+            markings = markingFunctions.translateFromColumnVisibility(columnVisibility);
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
         event.setMarkings(markings);
 
         List<FieldBase> fields = new ArrayList<>();

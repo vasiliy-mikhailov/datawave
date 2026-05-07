@@ -12,7 +12,6 @@ import com.google.common.base.Preconditions;
 import datawave.core.query.cachedresults.CacheableLogic;
 import datawave.core.query.logic.BaseQueryLogic;
 import datawave.core.query.logic.BaseQueryLogicTransformer;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.query.Query;
@@ -34,6 +33,7 @@ public class DiscoveryTransformer extends BaseQueryLogicTransformer<DiscoveredTh
     private ResponseObjectFactory responseObjectFactory;
 
     public DiscoveryTransformer(BaseQueryLogic<DiscoveredThing> logic, Query settings, QueryModel qm) {
+        // TODO do any classes inherit from this and require different markingfunctions implemenation
         super(new MarkingFunctions.Default());
         this.markingFunctions = logic.getMarkingFunctions();
         this.responseObjectFactory = logic.getResponseObjectFactory();
@@ -46,8 +46,12 @@ public class DiscoveryTransformer extends BaseQueryLogicTransformer<DiscoveredTh
         Preconditions.checkNotNull(thing, "Received a null object to transform!");
 
         EventBase event = this.responseObjectFactory.getEvent();
-        Markings<?> markings = AccessExpressionUtil
-                        .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(new ColumnVisibility(thing.getColumnVisibility())));
+        Markings<?> markings;
+        try {
+            markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(thing.getColumnVisibility()));
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
         event.setMarkings(markings);
 
         List<FieldBase> fields = new ArrayList<>();
@@ -63,9 +67,13 @@ public class DiscoveryTransformer extends BaseQueryLogicTransformer<DiscoveredTh
         // If requested return counts separated by colvis, all counts by colvis could be > total record count
         if (thing.getCountsByColumnVisibility() != null && !thing.getCountsByColumnVisibility().isEmpty()) {
             for (Map.Entry<Writable,Writable> entry : thing.getCountsByColumnVisibility().entrySet()) {
-                Markings<?> eMarkings = AccessExpressionUtil
-                                .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(new ColumnVisibility(entry.getKey().toString())));
-                fields.add(this.makeField("RECORD COUNT", eMarkings, entry.getKey().toString(), 0L, entry.getValue().toString()));
+                Markings<?> recordCountMarkings;
+                try {
+                    recordCountMarkings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(entry.getKey().toString()));
+                } catch (MarkingFunctions.Exception e) {
+                    throw new RuntimeException(e);
+                }
+                fields.add(this.makeField("RECORD COUNT", recordCountMarkings, entry.getKey().toString(), 0L, entry.getValue().toString()));
 
             }
         } else {

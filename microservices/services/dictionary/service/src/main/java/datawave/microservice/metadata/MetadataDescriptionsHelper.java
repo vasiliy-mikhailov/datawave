@@ -31,7 +31,6 @@ import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
 
 import datawave.data.ColumnFamilyConstants;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.dictionary.config.ResponseObjectFactory;
@@ -204,6 +203,10 @@ public class MetadataDescriptionsHelper<DESC extends DescriptionBase<DESC>> {
     }
 
     private Markings<?> getMarkings(Key k) {
-        return AccessExpressionUtil.toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(k.getColumnVisibilityParsed()));
+        try {
+            return markingFunctions.translateFromColumnVisibility(k.getColumnVisibilityParsed());
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

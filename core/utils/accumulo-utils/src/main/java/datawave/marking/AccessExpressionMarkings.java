@@ -1,8 +1,11 @@
 package datawave.marking;
 
+import java.nio.charset.StandardCharsets;
+
 import org.apache.accumulo.access.Access;
 import org.apache.accumulo.access.AccessExpression;
 import org.apache.accumulo.core.security.ColumnVisibility;
+import org.apache.hadoop.io.Text;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -47,7 +50,35 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
     }
 
     @JsonCreator
-    public static AccessExpressionMarkings create(@JsonProperty(COLUMN_VISIBILITY_KEY) String cv) {
-        return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(cv != null ? cv : "")).build();
+    public static AccessExpressionMarkings create(@JsonProperty(COLUMN_VISIBILITY_KEY) String ae) {
+        return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(ae != null ? ae : "")).build();
+    }
+
+    public static AccessExpressionMarkings createMarkings(ColumnVisibility cv) {
+        if (null == cv) {
+            return null;
+        }
+        return create(new String(cv.getExpression(), StandardCharsets.UTF_8));
+    }
+
+    public static AccessExpressionMarkings createMarkings(AccessExpression ae) {
+        if (null == ae) {
+            return null;
+        }
+        return create(ae.getExpression());
+    }
+
+    public static AccessExpressionMarkings createMarkings(Text cv) {
+        if (null == cv) {
+            return null;
+        }
+        return create(cv.toString());
+    }
+
+    public static AccessExpressionMarkings createMarkings(String cv) {
+        if (null == cv) {
+            return null;
+        }
+        return create(cv);
     }
 }

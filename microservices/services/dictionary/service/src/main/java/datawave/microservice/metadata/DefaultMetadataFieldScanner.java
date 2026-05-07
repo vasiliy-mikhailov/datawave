@@ -1,7 +1,5 @@
 package datawave.microservice.metadata;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -18,6 +16,7 @@ import org.apache.accumulo.core.client.TableNotFoundException;
 import org.apache.accumulo.core.data.Key;
 import org.apache.accumulo.core.data.Range;
 import org.apache.accumulo.core.data.Value;
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.hadoop.io.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +24,6 @@ import org.slf4j.LoggerFactory;
 import com.google.common.collect.Maps;
 
 import datawave.data.ColumnFamilyConstants;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.microservice.Connection;
 import datawave.microservice.dictionary.config.ResponseObjectFactory;
@@ -278,7 +276,11 @@ public class DefaultMetadataFieldScanner {
         private void setDescriptions() {
             DefaultDescription description = responseObjectFactory.getDescription();
             description.setDescription(currValue.toString());
-            description.setMarkings(AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(currKey.getColumnVisibility().toString())));
+            try {
+                description.setMarkings(markingFunctions.translateFromColumnVisibility(new ColumnVisibility(currKey.getColumnVisibility())));
+            } catch (MarkingFunctions.Exception e) {
+                throw new RuntimeException(e);
+            }
             currField.getDescriptions().add(description);
         }
 

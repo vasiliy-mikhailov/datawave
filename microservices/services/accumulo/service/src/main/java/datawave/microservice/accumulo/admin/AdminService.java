@@ -2,8 +2,6 @@ package datawave.microservice.accumulo.admin;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,7 +41,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.webservice.query.util.OptionallyEncodedString;
@@ -573,7 +570,7 @@ public class AdminService {
                     vis.setValid(false);
                     visibilityList.add(vis);
                     try {
-                        Markings<?> markings = AccessExpressionUtil.toAccessExpressionMarkings(ACCESS.newExpression(v));
+                        Markings<?> markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(v));
                         vis.setVisibility(v);
                         vis.setValid(true);
                         vis.setMarkings(markings);

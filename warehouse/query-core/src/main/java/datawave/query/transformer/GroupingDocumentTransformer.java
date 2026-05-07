@@ -23,7 +23,6 @@ import com.google.common.collect.TreeMultimap;
 
 import datawave.core.query.logic.BaseQueryLogic;
 import datawave.marking.AccessExpressionMarkings;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.query.Query;
@@ -131,9 +130,7 @@ public class GroupingDocumentTransformer extends DocumentTransformer {
                     log.trace(this.groupFieldsList + " contains " + shorterName);
                 FieldBase<?> created = null;
                 try {
-                    created = this.makeField(shortName,
-                                    AccessExpressionUtil.toAccessExpressionMarkings(
-                                                    AccessExpressionUtil.toAccessExpression(new ColumnVisibility(field.getColumnVisibility()))),
+                    created = this.makeField(shortName, markingFunctions.translateFromColumnVisibility(new ColumnVisibility(field.getColumnVisibility())),
                                     field.getColumnVisibility(), 0L, field.getValueOfTypedValue());
                 } catch (Exception ex) {
                     log.error(ex);

@@ -16,8 +16,6 @@ import com.esotericsoftware.kryo.io.Input;
 
 import datawave.core.query.cachedresults.CacheableLogic;
 import datawave.core.query.logic.BaseQueryLogic;
-import datawave.marking.AccessExpressionMarkings;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.query.Query;
@@ -30,6 +28,8 @@ import datawave.webservice.query.result.event.Metadata;
 import datawave.webservice.query.result.event.ResponseObjectFactory;
 
 public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Key,Value>,EventBase> implements CacheableLogic {
+
+    private MarkingFunctions<?> markingFunctions;
 
     public EventQueryTransformer(String tableName, Query settings, MarkingFunctions<?> markingFunctions, ResponseObjectFactory responseObjectFactory) {
         super(tableName, settings, markingFunctions, responseObjectFactory);
@@ -53,9 +53,7 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
         }
         EventBase event = this.responseObjectFactory.getEvent();
 
-        Markings<?> markings = AccessExpressionUtil
-                        .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(new ColumnVisibility(key.getColumnVisibility())));
-        if (null == markings || markings.isEmpty()) {
+        if (null == key.getColumnVisibility() || key.getColumnVisibility().getLength() == 0) {
             // can't process this one because we did not have valid security markings
             log.error("Transformer visibility interpreter was null, skipping entry");
             return null;
@@ -82,9 +80,13 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
         String origFieldName = null;
         String fieldName = null;
 
-        // Hold unique Markings and merge them at the end
+        // Hold unique visibilities and merge them at the end
         // for the overall event visibility.
-        Collection<Markings<?>> markingsToMerge = new HashSet<>();
+        Collection<ColumnVisibility> visibilities = new HashSet<>();
+
+        if (null == markingFunctions) {
+            markingFunctions = MarkingFunctions.Factory.createMarkingFunctions();
+        }
 
         for (Entry<String,Collection<FieldValue>> e : eventFields.asMap().entrySet()) {
             origFieldName = e.getKey();
@@ -95,19 +97,36 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
             }
 
             for (FieldValue fv : e.getValue()) {
-                AccessExpressionMarkings fieldMarkings = AccessExpressionUtil
-                                .toAccessExpressionMarkings(AccessExpressionUtil.toAccessExpression(fv.getVisibility()));
-                markingsToMerge.add(fieldMarkings);
+                ColumnVisibility columnVisibility = fv.getVisibility();
+                Markings<?> markings;
+                try {
+                    markings = markingFunctions.translateFromColumnVisibility(columnVisibility);
+                } catch (MarkingFunctions.Exception ex) {
+                    throw new RuntimeException(ex);
+                }
+                visibilities.add(columnVisibility);
                 String value = new String(fv.getValue(), StandardCharsets.UTF_8);
                 // if this is a content field name, then replace the value with the uid
                 if (getContentFieldNames().contains(fieldName)) {
                     value = baseUid;
                 }
-                values.add(this.makeField(fieldName, fieldMarkings, fieldMarkings.toAccessExpression().getExpression(), entry.getKey().getTimestamp(), value));
+                values.add(this.makeField(fieldName, markings, markings.toColumnVisibility(), entry.getKey().getTimestamp(), value));
             }
         }
 
-        event.setMarkings((new MarkingFunctions.Default()).combine(markingsToMerge));
+        ColumnVisibility cv;
+        try {
+            cv = markingFunctions.combineVisibilities(visibilities);
+        } catch (Exception e) {
+            log.error("Could not create combined columnVisibility for the count", e);
+            return null;
+        }
+
+        try {
+            event.setMarkings(markingFunctions.translateFromColumnVisibility(cv));
+        } catch (MarkingFunctions.Exception e) {
+            throw new RuntimeException(e);
+        }
         event.setFields(new ArrayList<>(values));
 
         Metadata metadata = new Metadata();
@@ -132,7 +151,7 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
 
         // assign an estimate of the event size
         // in practice this is about 6 times the size of the kryo bytes
-        event.setSizeInBytes(entry.getValue().getSize() * 6);
+        event.setSizeInBytes(entry.getValue().getSize() * 6L);
 
         return event;
     }

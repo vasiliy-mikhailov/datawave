@@ -62,7 +62,6 @@ import datawave.ingest.mapreduce.handler.tokenize.ContentIndexingColumnBasedHand
 import datawave.ingest.mapreduce.job.BulkIngestKey;
 import datawave.ingest.protobuf.Uid;
 import datawave.ingest.table.config.TableConfigHelper;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.microservice.authorization.user.DatawaveUserDetails;
@@ -369,7 +368,7 @@ public abstract class ShardTableQueryMetricHandler<T extends BaseQueryMetric> ex
         // get markings from metric, otherwise use the default markings
         Markings<?> markings = updatedQueryMetric.getMarkings();
         if (markings != null && !markings.isEmpty()) {
-            event.setVisibility(AccessExpressionUtil.toColumnVisibility(markings.toAccessExpression()));
+            event.setVisibility(markings.toColumnVisibility());
         } else {
             event.setVisibility(this.queryMetricHandlerProperties.getDefaultMetricVisibility());
         }

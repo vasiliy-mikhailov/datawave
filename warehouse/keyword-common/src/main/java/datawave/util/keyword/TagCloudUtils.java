@@ -5,8 +5,6 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.Set;
 
-import datawave.marking.Markings;
-
 /**
  * Interface for pluggable utilities for generating tag clouds, includes mechanisms to partition keywords into separate tag clouds, combine or merge visibility
  * strings, and calculate scores, source collections and frequencies of individual keywords based on observed results
@@ -17,9 +15,9 @@ public interface TagCloudUtils {
      *
      * @param visibilities
      *            a set of valid visibility strings.
-     * @return a combined {@link Markings}, or {@code null} if there are no visibilities
+     * @return a combined visibility string, or {@code null} if there are no visibilities
      */
-    Markings<?> generateCombinedVisibility(Set<String> visibilities);
+    String generateCombinedVisibility(Set<String> visibilities);
 
     /**
      * Aggregate metadata from multiple sources, combining multi-valued entries into a flattened string
