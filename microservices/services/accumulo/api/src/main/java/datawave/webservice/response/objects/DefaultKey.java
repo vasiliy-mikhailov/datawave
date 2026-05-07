@@ -6,6 +6,7 @@ import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 
+import org.apache.accumulo.access.AccessExpression;
 import org.apache.commons.codec.binary.Base64;
 
 import datawave.marking.AccessExpressionMarkings;
@@ -87,10 +88,8 @@ public class DefaultKey extends KeyBase {
     @Override
     public void setMarkings(Markings<?> markings) {
         this.markings = markings;
-        if (markings instanceof AccessExpressionMarkings) {
-            AccessExpressionMarkings aem = (AccessExpressionMarkings) markings;
-            this.columnVisibility = new TypedValue(aem.getAccessExpression() != null ? aem.getAccessExpression().getExpression() : "");
-        }
+        AccessExpression ae = markings.toAccessExpression();
+        this.columnVisibility = new TypedValue(ae != null ? ae.getExpression() : "");
     }
 
     @Override
