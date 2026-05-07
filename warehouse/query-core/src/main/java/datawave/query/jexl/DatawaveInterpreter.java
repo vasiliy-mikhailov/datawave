@@ -475,9 +475,9 @@ public class DatawaveInterpreter extends Interpreter {
         try {
             columnVisibility = markingFunctions.combineVisibilities(columnVisibilities);
         } catch (MarkingFunctions.Exception e) {
-            String message = "Could not create combined ColumnVisibility";
-            log.error(message, e);
-            throw new RuntimeException(message, e);
+            log.error("Failed to combine column visibilities while generating HIT_TERM for phrase function for field [" + field + "]");
+            log.error("msg: ", e);
+            return;
         }
 
         assert columnVisibility != null;

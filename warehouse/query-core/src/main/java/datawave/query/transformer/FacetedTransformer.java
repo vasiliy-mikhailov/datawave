@@ -149,17 +149,13 @@ public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Val
     }
 
     protected FacetsBase buildResponse(Document document, Key documentKey, ColumnVisibility eventCV, String colf, String row,
-                    MarkingFunctions<?> markingFunctions) {
+                    MarkingFunctions<?> markingFunctions) throws MarkingFunctions.Exception {
 
         FacetsBase facetedResponse = responseObjectFactory.getFacets();
 
         final Collection<FieldCardinalityBase> documentFields = buildFacets(documentKey, null, document, eventCV, markingFunctions);
 
-        try {
-            facetedResponse.setMarkings(markingFunctions.translateFromColumnVisibility(eventCV));
-        } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
-        }
+        facetedResponse.setMarkings(markingFunctions.translateFromColumnVisibility(eventCV));
         facetedResponse.setFields(new ArrayList<>(documentFields));
 
         // assign an estimate of the event size based on the document size
@@ -204,7 +200,8 @@ public class FacetedTransformer extends DocumentTransformerSupport<Entry<Key,Val
         try {
             response.setMarkings(markingFunctions.translateFromColumnVisibility(cv));
         } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
+            log.warn(e);
+            // original ignored these exceptions
         }
 
         return response;

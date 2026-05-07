@@ -587,7 +587,7 @@ public class FrequencyMetadataAggregator extends WrappingIterator implements Opt
         try {
             return markingFunctions.combineVisibilities(visibilities);
         } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException("Could not combine markings", e);
+            throw new IllegalArgumentException("Failed to combine visibilities " + visibilities, e);
         }
     }
 

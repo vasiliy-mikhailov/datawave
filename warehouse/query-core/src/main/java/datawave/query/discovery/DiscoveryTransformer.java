@@ -50,7 +50,7 @@ public class DiscoveryTransformer extends BaseQueryLogicTransformer<DiscoveredTh
         try {
             markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(thing.getColumnVisibility()));
         } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("could not parse to markings: " + thing.getColumnVisibility());
         }
         event.setMarkings(markings);
 
@@ -71,7 +71,7 @@ public class DiscoveryTransformer extends BaseQueryLogicTransformer<DiscoveredTh
                 try {
                     recordCountMarkings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(entry.getKey().toString()));
                 } catch (MarkingFunctions.Exception e) {
-                    throw new RuntimeException(e);
+                    throw new RuntimeException("could not parse to markings: " + thing.getColumnVisibility());
                 }
                 fields.add(this.makeField("RECORD COUNT", recordCountMarkings, entry.getKey().toString(), 0L, entry.getValue().toString()));
 
