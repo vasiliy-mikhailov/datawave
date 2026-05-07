@@ -302,8 +302,16 @@ public class CachedResultsBean {
         ps.setString(5, cqo.getEventId());
         ps.setString(6, cqo.getRow());
         ps.setString(7, cqo.getColFam());
-        Object rawMarkings = (cqo.getMarkings() != null) ? cqo.getMarkings().getMarkings() : null;
-        ps.setString(8, (rawMarkings instanceof AccessExpression) ? ((AccessExpression) rawMarkings).getExpression() : "");
+
+        String visibility = "";
+        if (cqo.getMarkings() != null) {
+            AccessExpression ae = cqo.getMarkings().toAccessExpression();
+            if (ae != null) {
+                visibility = ae.getExpression();
+            }
+        }
+
+        ps.setString(8, visibility);
         for (Entry<String,String> e : cqo.getColumnValues().entrySet()) {
 
             String columnName = e.getKey();

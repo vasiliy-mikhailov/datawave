@@ -103,9 +103,11 @@ public class RawRecordContainerImpl implements Writable, Configurable, RawRecord
 
     protected void syncSecurityMarkingsToFields() {
         if (securityMarkings != null) {
-            Object m = securityMarkings.getMarkings();
-            if (m instanceof AccessExpression) {
-                setVisibilityNoSync(((AccessExpression) m).getExpression());
+            AccessExpression ae = securityMarkings.toAccessExpression();
+            if (ae != null) {
+                setVisibilityNoSync(ae.getExpression());
+            } else {
+                setVisibilityNoSync(null);
             }
         } else {
             setVisibilityNoSync(null);

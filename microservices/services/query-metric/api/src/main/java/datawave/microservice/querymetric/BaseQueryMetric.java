@@ -1173,10 +1173,8 @@ public abstract class BaseQueryMetric implements HasMarkings, Serializable {
         if (markings == null || markings.isEmpty()) {
             this.columnVisibility = null;
         } else {
-            Object m = markings.getMarkings();
-            if (m instanceof AccessExpression) {
-                this.columnVisibility = ((AccessExpression) m).getExpression();
-            }
+            AccessExpression ae = markings.toAccessExpression();
+            this.columnVisibility = ae.getExpression();
         }
     }
 

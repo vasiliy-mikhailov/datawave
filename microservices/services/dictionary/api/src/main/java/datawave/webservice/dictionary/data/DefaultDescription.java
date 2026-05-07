@@ -55,11 +55,9 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
         if (markings == null || markings.isEmpty()) {
             this.markingsMap = null;
         } else {
-            Object m = markings.getMarkings();
-            if (m instanceof AccessExpression) {
-                this.markingsMap = new HashMap<>();
-                this.markingsMap.put(CV_KEY, ((AccessExpression) m).getExpression());
-            }
+            AccessExpression ae = markings.toAccessExpression();
+            this.markingsMap = new HashMap<>();
+            this.markingsMap.put(CV_KEY, ae.getExpression());
         }
     }
 

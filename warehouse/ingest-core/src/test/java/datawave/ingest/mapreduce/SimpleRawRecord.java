@@ -240,9 +240,9 @@ public class SimpleRawRecord implements RawRecordContainer, Writable {
     public void write(DataOutput dataOutput) throws IOException {
         String expr = "";
         if (securityMarkings != null) {
-            Object m = securityMarkings.getMarkings();
-            if (m instanceof AccessExpression) {
-                expr = ((AccessExpression) m).getExpression();
+            AccessExpression ae = securityMarkings.toAccessExpression();
+            if (ae != null) {
+                expr = ae.getExpression();
             }
         }
         dataOutput.writeUTF(expr);
