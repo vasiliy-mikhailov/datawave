@@ -880,8 +880,8 @@ public class MutableMetadataHandler extends ModificationServiceConfiguration {
                             log.trace("Skipping key that does not match with markings: {}", e.getKey());
                             continue;
                         }
-                    } catch (MarkingFunctions.Exception e2) {
-                        throw new RuntimeException(e2);
+                    } catch (MarkingFunctions.Exception ex) {
+                        throw new RuntimeException(ex);
                     }
 
                 }

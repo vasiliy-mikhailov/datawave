@@ -57,10 +57,8 @@ public final class AccessExpressionUtil {
             return null;
         }
         byte[] expr = cv.getExpression();
-        if (expr.length == 0) {
-            return EMPTY_EXPRESSION;
-        }
-        return ACCESS.newExpression(new String(expr, UTF_8));
+
+        return toAccessExpression(expr);
     }
 
     /**

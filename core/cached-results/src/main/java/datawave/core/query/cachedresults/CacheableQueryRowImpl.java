@@ -60,23 +60,15 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
             if (!this.markings.equals(markings)) {
                 // incoming markings are null so skip remaining logic
                 if (null != markings) {
-                    if (this.markings.isEmpty()) {
-                        // validate the markings
-                        try {
-                            markingFunctions.translateToColumnVisibility(markings);
-                            if (this.markings.isEmpty()) {
-                                // markings were empty, so use the one passed in.
-                                this.markings = markings;
-                            }
-                        } catch (MarkingFunctions.Exception e) {
-                            LOGGER.error("Invalid markings {} skipping column {} = {}", markings, columnName, columnTypedValue, e);
-                            return;
-                        }
+                    // we have existing markings, but they aren't valid so we update if the new ones are valid
+                    if (this.markings.isEmpty() && !markings.isEmpty()) {
+                        this.markings = markings;
                     } else {
+                        // otherwise combine
                         try {
                             Set<ColumnVisibility> columnVisibilities = Sets.newHashSet();
-                            columnVisibilities.add(markingFunctions.translateToColumnVisibility(this.markings));
-                            columnVisibilities.add(markingFunctions.translateToColumnVisibility(markings));
+                            columnVisibilities.add(this.markings.toColumnVisibility());
+                            columnVisibilities.add(markings.toColumnVisibility());
                             ColumnVisibility combinedVisibility = markingFunctions.combineVisibilities(columnVisibilities);
 
                             // use combined marking as new markings

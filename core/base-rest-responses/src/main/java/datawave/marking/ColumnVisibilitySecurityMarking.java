@@ -97,7 +97,7 @@ public class ColumnVisibilitySecurityMarking implements SecurityMarking {
         if (null == this.columnVisibility) {
             return null;
         }
-        return toAccessExpression().getExpression();
+        return AccessExpressionUtil.normalize(toAccessExpression()).getExpression();
     }
 
     public void clear() {

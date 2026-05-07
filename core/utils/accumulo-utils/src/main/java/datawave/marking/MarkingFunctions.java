@@ -32,8 +32,6 @@ public interface MarkingFunctions<T extends Markings<?>> {
 
     T combine(Markings<?> markings1, Markings<?> markings2) throws MarkingFunctions.Exception;
 
-    ColumnVisibility translateToColumnVisibility(Markings<?> markings) throws MarkingFunctions.Exception;
-
     Markings<?> translateFromColumnVisibility(ColumnVisibility columnVisibility) throws MarkingFunctions.Exception;
 
     Markings<?> translateFromColumnVisibilityForAuths(ColumnVisibility columnVisibility, Collection<Authorizations> authorizations)
@@ -136,12 +134,6 @@ public interface MarkingFunctions<T extends Markings<?>> {
                 }
             }
             return markings1 == null ? null : (AccessExpressionMarkings) markings1;
-        }
-
-        @Override
-        public ColumnVisibility translateToColumnVisibility(Markings<?> markings) {
-            AccessExpression accessExpression = markings.toAccessExpression();
-            return AccessExpressionUtil.toColumnVisibility(AccessExpressionUtil.normalize(accessExpression));
         }
 
         @Override
