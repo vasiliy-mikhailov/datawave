@@ -875,7 +875,7 @@ public class MutableMetadataHandler extends ModificationServiceConfiguration {
                     }
                 } else {
                     try {
-                        Markings<?> markings = markingFunctions.translateFromColumnVisibility(e.getKey().getColumnVisibilityParsed());
+                        Markings<?> markings = markingFunctions.translateFromColumnVisibilityForAuths(e.getKey().getColumnVisibilityParsed(), userAuths);
                         if (null != oldFieldMarkings && !oldFieldMarkings.equals(markings)) {
                             log.trace("Skipping key that does not match with markings: {}", e.getKey());
                             continue;

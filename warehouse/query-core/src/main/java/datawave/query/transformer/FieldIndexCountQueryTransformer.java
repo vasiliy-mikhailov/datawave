@@ -62,7 +62,7 @@ public class FieldIndexCountQueryTransformer extends BaseQueryLogicTransformer<E
 
         Markings<?> markings = null;
         try {
-            markings = markingFunctions.translateFromColumnVisibility(val.getColumnVisibility());
+            markings = markingFunctions.translateFromColumnVisibilityForAuths(val.getColumnVisibility(), this.auths);
         } catch (MarkingFunctions.Exception e) {
             throw new RuntimeException(e);
         }

@@ -53,7 +53,15 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
         }
         EventBase event = this.responseObjectFactory.getEvent();
 
-        if (null == key.getColumnVisibility() || key.getColumnVisibility().getLength() == 0) {
+        Markings<?> markings;
+        try {
+            markings = this.markingFunctions.translateFromColumnVisibilityForAuths(new ColumnVisibility(key.getColumnVisibility()), this.auths);
+        } catch (Exception e) {
+            log.error("could not translate " + key.getColumnVisibility() + " to markings, skipping entry");
+            return null;
+        }
+
+        if (null == markings || markings.isEmpty()) {
             // can't process this one because we did not have valid security markings
             log.error("Transformer visibility interpreter was null, skipping entry");
             return null;
@@ -82,7 +90,7 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
 
         // Hold unique visibilities and merge them at the end
         // for the overall event visibility.
-        Collection<ColumnVisibility> visibilities = new HashSet<>();
+        Set<ColumnVisibility> visibilitiesToMerge = new HashSet<>();
 
         if (null == markingFunctions) {
             markingFunctions = MarkingFunctions.Factory.createMarkingFunctions();
@@ -97,36 +105,30 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
             }
 
             for (FieldValue fv : e.getValue()) {
-                ColumnVisibility columnVisibility = fv.getVisibility();
-                Markings<?> markings;
+                visibilitiesToMerge.add(fv.getVisibility());
                 try {
-                    markings = markingFunctions.translateFromColumnVisibility(columnVisibility);
-                } catch (MarkingFunctions.Exception ex) {
-                    throw new RuntimeException(ex);
+                    Markings<?> fieldMarkings = this.markingFunctions.translateFromColumnVisibility(fv.getVisibility());
+                    String value = new String(fv.getValue(), StandardCharsets.UTF_8);
+                    // if this is a content field name, then replace the value with the uid
+                    if (getContentFieldNames().contains(fieldName)) {
+                        value = baseUid;
+                    }
+                    values.add(this.makeField(fieldName, fieldMarkings, fieldMarkings.toAccessExpression().getExpression(), entry.getKey().getTimestamp(),
+                                    value));
+                } catch (MarkingFunctions.Exception e1) {
+                    throw new RuntimeException("could not make markings from: " + fv.getVisibility());
                 }
-                visibilities.add(columnVisibility);
-                String value = new String(fv.getValue(), StandardCharsets.UTF_8);
-                // if this is a content field name, then replace the value with the uid
-                if (getContentFieldNames().contains(fieldName)) {
-                    value = baseUid;
-                }
-                values.add(this.makeField(fieldName, markings, markings.toColumnVisibility(), entry.getKey().getTimestamp(), value));
             }
         }
 
-        ColumnVisibility cv;
+        ColumnVisibility columnVisibility = null;
         try {
-            cv = markingFunctions.combineVisibilities(visibilities);
-        } catch (Exception e) {
-            log.error("Could not create combined columnVisibility for the count", e);
-            return null;
+            columnVisibility = markingFunctions.combineVisibilities(visibilitiesToMerge);
+            event.setMarkings(markingFunctions.translateFromColumnVisibility(columnVisibility));
+        } catch (Exception e1) {
+            throw new RuntimeException("could not make markings from: " + columnVisibility);
         }
 
-        try {
-            event.setMarkings(markingFunctions.translateFromColumnVisibility(cv));
-        } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
-        }
         event.setFields(new ArrayList<>(values));
 
         Metadata metadata = new Metadata();

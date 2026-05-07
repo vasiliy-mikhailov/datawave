@@ -1,15 +1,17 @@
 package datawave.query.table.parser;
 
 import org.apache.accumulo.core.data.Key;
+import org.apache.accumulo.core.data.Value;
+import org.apache.accumulo.core.security.Authorizations;
+import org.apache.accumulo.core.security.ColumnVisibility;
 
-import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.query.Constants;
 
 public class EventKeyValueFactory {
 
-    public static EventKeyValue parse(Key key) throws MarkingFunctions.Exception {
+    public static EventKeyValue parse(Key key, Value value, Authorizations auths, MarkingFunctions<?> markingFunctions) throws MarkingFunctions.Exception {
 
         if (null == key)
             throw new IllegalArgumentException("Cannot pass null key to EventKeyValueFactory");
@@ -31,13 +33,14 @@ public class EventKeyValueFactory {
 
         e.setTimestamp(key.getTimestamp());
 
-        parseColumnVisibility(e, key);
+        parseColumnVisibility(e, key, auths, markingFunctions);
 
         return e;
     }
 
-    protected static void parseColumnVisibility(EventKeyValue event, Key key) {
-        event.setMarkings(AccessExpressionMarkings.createMarkings(key.getColumnVisibility()));
+    protected static void parseColumnVisibility(EventKeyValue event, Key key, Authorizations auths, MarkingFunctions<?> markingFunctions)
+                    throws MarkingFunctions.Exception {
+        event.setMarkings(markingFunctions.translateFromColumnVisibilityForAuths(new ColumnVisibility(key.getColumnVisibility()), auths));
     }
 
     public static class EventKeyValue {

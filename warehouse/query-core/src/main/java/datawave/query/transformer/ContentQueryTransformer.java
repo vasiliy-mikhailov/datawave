@@ -121,7 +121,11 @@ public class ContentQueryTransformer extends BaseQueryLogicTransformer<Entry<Key
         }
 
         ContentKeyValue ckv;
-        ckv = ContentKeyValueFactory.parse(entry.getKey(), entry.getValue());
+        try {
+            ckv = ContentKeyValueFactory.parse(entry.getKey(), entry.getValue(), auths, markingFunctions);
+        } catch (MarkingFunctions.Exception e1) {
+            throw new IllegalArgumentException("Unable to parse visibility", e1);
+        }
 
         EventBase e = responseObjectFactory.getEvent();
         FieldBase field = responseObjectFactory.getField();

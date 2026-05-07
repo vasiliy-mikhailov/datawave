@@ -68,9 +68,9 @@ public class ShardIndexQueryTransformer extends BaseQueryLogicTransformer<Entry<
         ColumnVisibility columnVisibility = new ColumnVisibility(entry.getKey().getColumnVisibility());
         Markings<?> markings;
         try {
-            markings = markingFunctions.translateFromColumnVisibility(columnVisibility);
+            markings = markingFunctions.translateFromColumnVisibilityForAuths(columnVisibility, this.auths);
         } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("could not make markings from: " + columnVisibility);
         }
         event.setMarkings(markings);
 

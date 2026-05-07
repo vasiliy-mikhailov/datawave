@@ -51,9 +51,9 @@ public class ShardQueryCountTableTransformer extends BaseQueryLogicTransformer<E
 
         Markings<?> markings;
         try {
-            markings = markingFunctions.translateFromColumnVisibility(vis);
-        } catch (MarkingFunctions.Exception ex) {
-            throw new RuntimeException(ex);
+            markings = markingFunctions.translateFromColumnVisibilityForAuths(vis, auths);
+        } catch (MarkingFunctions.Exception e1) {
+            throw new IllegalArgumentException("Unable to translate markings", e1);
         }
 
         e.setMarkings(markings);

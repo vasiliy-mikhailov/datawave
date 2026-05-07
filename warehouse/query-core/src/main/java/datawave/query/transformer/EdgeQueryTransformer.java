@@ -40,7 +40,7 @@ public class EdgeQueryTransformer extends EdgeQueryTransformerSupport<Entry<Key,
 
         boolean statsEdge = edgeKey.isStatsKey();
         try {
-            Markings<?> markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(edgeKey.getColvis()));
+            Markings<?> markings = markingFunctions.translateFromColumnVisibilityForAuths(new ColumnVisibility(edgeKey.getColvis()), auths);
             edge.setMarkings(markings);
             edge.setEdgeType(edgeKey.getType());
             edge.setEdgeRelationship(edgeKey.getRelationship());

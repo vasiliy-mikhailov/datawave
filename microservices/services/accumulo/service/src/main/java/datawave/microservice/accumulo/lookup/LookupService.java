@@ -219,7 +219,7 @@ public class LookupService {
                     continue;
                 }
 
-                final Markings<?> markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(k.getColumnVisibility()));
+                final Markings<?> markings = markingFunctions.translateFromColumnVisibilityForAuths(new ColumnVisibility(k.getColumnVisibility()), mergedAuths);
 
                 final KeyBase responseKey = responseObjectFactory.createKey();
                 responseKey.setRow(currRow);

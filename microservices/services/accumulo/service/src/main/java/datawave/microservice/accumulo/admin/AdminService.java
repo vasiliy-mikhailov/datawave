@@ -570,7 +570,7 @@ public class AdminService {
                     vis.setValid(false);
                     visibilityList.add(vis);
                     try {
-                        Markings<?> markings = markingFunctions.translateFromColumnVisibility(new ColumnVisibility(v));
+                        Markings<?> markings = markingFunctions.translateFromColumnVisibilityForAuths(new ColumnVisibility(v), authorizations);
                         vis.setVisibility(v);
                         vis.setValid(true);
                         vis.setMarkings(markings);
