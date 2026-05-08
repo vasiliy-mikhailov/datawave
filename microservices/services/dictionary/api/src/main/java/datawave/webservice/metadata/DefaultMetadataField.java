@@ -137,7 +137,7 @@ public class DefaultMetadataField extends MetadataFieldBase<DefaultMetadataField
     }
 
     @XmlTransient
-    private static final Schema<DefaultMetadataField> SCHEMA = new Schema<DefaultMetadataField>() {
+    private static final Schema<DefaultMetadataField> SCHEMA = new Schema<>() {
         private final HashMap<String,Integer> fieldMap = new HashMap<>();
         {
             fieldMap.put("fieldName", 1);

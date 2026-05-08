@@ -18,6 +18,7 @@ import org.apache.commons.lang.builder.HashCodeBuilder;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import datawave.data.type.Type;
+import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.Markings;
 import datawave.webservice.query.util.TypedValue;
 import io.protostuff.Input;
@@ -135,7 +136,8 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder();
-        buf.append("Field [columnVisibility=").append(columnVisibility);
+        buf.append("Field [markings=").append(markings);
+        buf.append(" columnVisibility=").append(columnVisibility);
         buf.append(" timestamp=").append(timestamp);
         buf.append(" name=").append(name);
         buf.append(" value= ");
@@ -148,7 +150,7 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
 
     @Override
     public int hashCode() {
-        return new HashCodeBuilder(17, 37).append(columnVisibility).append(timestamp).append(name).append(value).hashCode();
+        return new HashCodeBuilder(17, 37).append(markings).append(columnVisibility).append(timestamp).append(name).append(value).hashCode();
     }
 
     @Override
@@ -160,6 +162,7 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
 
             eb.append(this.name, v.name);
             eb.append(this.timestamp, v.timestamp);
+            eb.append(this.markings, v.markings);
             eb.append(this.columnVisibility, v.columnVisibility);
             eb.append(this.value, v.value);
             return eb.isEquals();
@@ -203,6 +206,8 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
 
         @Override
         public void writeTo(Output output, DefaultField message) throws IOException {
+            if (message.markings != null)
+                output.writeObject(1, (AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA, false);
             if (message.columnVisibility != null)
                 output.writeString(2, message.columnVisibility, false);
             output.writeUInt64(3, message.timestamp, false);
@@ -218,9 +223,7 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
             while ((number = input.readFieldNumber(this)) != 0) {
                 switch (number) {
                     case 1:
-                        // legacy markings map — skip but consume
-                        HashMap<String,String> legacyMarkings = new HashMap<>();
-                        input.mergeObject(legacyMarkings, MapSchema.SCHEMA);
+                        input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     case 2:
                         message.columnVisibility = input.readString();

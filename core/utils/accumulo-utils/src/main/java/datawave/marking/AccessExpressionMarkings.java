@@ -1,6 +1,10 @@
 package datawave.marking;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+
+import javax.xml.bind.annotation.XmlTransient;
 
 import org.apache.accumulo.access.Access;
 import org.apache.accumulo.access.AccessExpression;
@@ -11,6 +15,9 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import io.protostuff.Input;
+import io.protostuff.Output;
+import io.protostuff.Schema;
 import lombok.Builder;
 import lombok.Data;
 
@@ -22,7 +29,7 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
 
     public static final String COLUMN_VISIBILITY_KEY = "columnVisibility";
 
-    private final AccessExpression accessExpression;
+    private AccessExpression accessExpression;
 
     @Override
     public AccessExpression getMarkings() {
@@ -81,4 +88,74 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
         }
         return create(cv);
     }
+
+    @XmlTransient
+    public static final Schema<AccessExpressionMarkings> SCHEMA = new Schema<>() {
+        private final HashMap<String,Integer> fieldMap = new HashMap<>();
+        {
+            fieldMap.put(COLUMN_VISIBILITY_KEY, 1);
+        }
+
+        @Override
+        public String getFieldName(int number) {
+            if (number == 1) {
+                return COLUMN_VISIBILITY_KEY;
+            }
+            return null;
+        }
+
+        @Override
+        public int getFieldNumber(String name) {
+            final Integer number = fieldMap.get(name);
+            return number == null ? 0 : number;
+        }
+
+        @Override
+        public boolean isInitialized(AccessExpressionMarkings message) {
+            return true;
+        }
+
+        @Override
+        public AccessExpressionMarkings newMessage() {
+            return AccessExpressionMarkings.builder().build();
+        }
+
+        @Override
+        public String messageName() {
+            return AccessExpressionMarkings.class.getSimpleName();
+        }
+
+        @Override
+        public String messageFullName() {
+            return AccessExpressionMarkings.class.getName();
+        }
+
+        @Override
+        public Class<? super AccessExpressionMarkings> typeClass() {
+            return AccessExpressionMarkings.class;
+        }
+
+        @Override
+        public void mergeFrom(Input input, AccessExpressionMarkings message) throws IOException {
+            int number;
+            while ((number = input.readFieldNumber(this)) != 0) {
+                if (number == 1) {
+                    String expr = input.readString();
+                    if (expr != null && !expr.isEmpty()) {
+                        message.accessExpression = ACCESS.newExpression(expr);
+                    }
+                } else {
+                    input.handleUnknownField(number, this);
+                }
+            }
+        }
+
+        @Override
+        public void writeTo(Output output, AccessExpressionMarkings message) throws IOException {
+            if (message.accessExpression != null) {
+                output.writeString(1, message.accessExpression.getExpression(), false);
+            }
+        }
+
+    };
 }

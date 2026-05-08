@@ -54,7 +54,6 @@ public class AtomErrorDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> extends AtomDataTyp
     private AccessExpression defaultVisibility = null;
     private Configuration conf = null;
     private ErrorShardedIngestHelper errorHelper = null;
-    private MarkingFunctions<?> markingFunctions;
 
     @Override
     public void setup(TaskAttemptContext context) {
@@ -175,16 +174,18 @@ public class AtomErrorDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> extends AtomDataTyp
         return count;
     }
 
-    @SuppressWarnings("unchecked")
     protected String getVisibilityColumnString(RawRecordContainer event, NormalizedContentInterface value) {
         Markings<?> markings = value.getMarkings();
+        // value marking is 1st choice
         if (markings != null && !markings.isEmpty()) {
             return markings.toAccessExpression().getExpression();
         }
-        ColumnVisibility vis = event.getVisibility();
-        if (vis != null) {
-            return new String(vis.getExpression());
+        ColumnVisibility visibility = event.getVisibility();
+        if (visibility != null) {
+            // event marking is 2nd choice
+            return new String(visibility.getExpression());
         }
+        // default marking is the last resort
         return defaultVisibility != null ? defaultVisibility.getExpression() : "";
     }
 }

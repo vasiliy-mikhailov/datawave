@@ -33,7 +33,6 @@ public class DiscoveryTransformer extends BaseQueryLogicTransformer<DiscoveredTh
     private ResponseObjectFactory responseObjectFactory;
 
     public DiscoveryTransformer(BaseQueryLogic<DiscoveredThing> logic, Query settings, QueryModel qm) {
-        // TODO do any classes inherit from this and require different markingfunctions implemenation
         super(new MarkingFunctions.Default());
         this.markingFunctions = logic.getMarkingFunctions();
         this.responseObjectFactory = logic.getResponseObjectFactory();

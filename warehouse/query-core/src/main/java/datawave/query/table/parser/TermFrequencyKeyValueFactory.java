@@ -55,12 +55,9 @@ public class TermFrequencyKeyValueFactory {
         return t;
     }
 
-    protected static void parseColumnVisibility(TermFrequencyKeyValue tfkv, Key key, Authorizations auths, MarkingFunctions<?> markingFunctions) {
-        try {
-            tfkv.setMarkings(markingFunctions.translateFromColumnVisibilityForAuths(key.getColumnVisibilityParsed(), auths));
-        } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
-        }
+    protected static void parseColumnVisibility(TermFrequencyKeyValue tfkv, Key key, Authorizations auths, MarkingFunctions<?> markingFunctions)
+                    throws MarkingFunctions.Exception {
+        tfkv.setMarkings(markingFunctions.translateFromColumnVisibilityForAuths(key.getColumnVisibilityParsed(), auths));
     }
 
     public static class TermFrequencyKeyValue extends EventKeyValue {

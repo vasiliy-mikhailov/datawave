@@ -84,7 +84,7 @@ public class CountResultPostprocessor implements ResultPostprocessor {
                     // update the first result
                     FieldBase<?> countField = getCountField(firstResult.getFields());
                     countField.setValue(count);
-                    countField.setColumnVisibility(new String(columnVisibility.getExpression()));
+                    countField.setColumnVisibility(columnVisibility);
                 }
             }
         }

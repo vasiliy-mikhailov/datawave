@@ -3,7 +3,6 @@ package datawave.query.predicate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -19,6 +18,7 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multimaps;
+import com.google.common.collect.Sets;
 
 import datawave.data.type.OneToManyNormalizerType;
 import datawave.data.type.Type;
@@ -90,6 +90,7 @@ public class ValueToAttributes implements Function<Entry<Key,String>,Iterable<En
     public ValueToAttributes(AttributeFactory attributeFactory, CompositeMetadata compositeMetadata, EventDataQueryFilter attrFilter,
                     MarkingFunctions<?> markingFunctions, boolean fromIndex) {
         this.attrFactory = attributeFactory;
+        this.markingFunctions = markingFunctions;
         this.attrFilter = attrFilter;
         if (compositeMetadata != null) {
             this.compositeToFieldMap = compositeMetadata.getCompositeFieldMapByType();
@@ -224,7 +225,7 @@ public class ValueToAttributes implements Function<Entry<Key,String>,Iterable<En
     }
 
     public Attribute<?> joinAttributes(String compositeName, Collection<Attribute<?>> in, boolean isOverloadedComposite, String separator) throws Exception {
-        Collection<ColumnVisibility> columnVisibilities = new HashSet<>();
+        Collection<ColumnVisibility> columnVisibilities = Sets.newHashSet();
         List<String> dataList = new ArrayList<>();
         long timestamp = 0;
         boolean toKeep = false;
@@ -296,7 +297,7 @@ public class ValueToAttributes implements Function<Entry<Key,String>,Iterable<En
             }
             columnVisibility = markingFunctions.combineVisibilities(columnVisibilities);
         } catch (java.lang.Exception e) {
-            log.warn("Invalid columnvisibility after combining!", e);
+            log.warn("Invalid column visibility after combining!", e);
             return null;
         }
 

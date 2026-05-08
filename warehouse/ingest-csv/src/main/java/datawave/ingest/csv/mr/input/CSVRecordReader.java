@@ -1,7 +1,5 @@
 package datawave.ingest.csv.mr.input;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.IOException;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -31,6 +29,8 @@ import datawave.ingest.metadata.id.MetadataIdParser;
 import datawave.ingest.validation.EventValidator;
 import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.AccessExpressionUtil;
+import datawave.marking.MarkingFunctions;
+import datawave.marking.Markings;
 
 public class CSVRecordReader extends CSVReaderBase implements EventFixer {
 
@@ -44,7 +44,7 @@ public class CSVRecordReader extends CSVReaderBase implements EventFixer {
 
     private ExtendedCSVHelper csvHelper;
     private DataTypeOverrideHelper dataTypeHelper;
-    private String securityMarkingExpression;
+    private Markings<?> securityMarkings;
 
     @Override
     public void initialize(InputSplit genericSplit, TaskAttemptContext context) throws IOException {
@@ -118,7 +118,7 @@ public class CSVRecordReader extends CSVReaderBase implements EventFixer {
 
     @Override
     public RawRecordContainer getEvent() {
-        securityMarkingExpression = null;
+        securityMarkings = null;
         csvEventId = null;
         metadataForValidation.clear();
         return super.getEvent();
@@ -126,14 +126,9 @@ public class CSVRecordReader extends CSVReaderBase implements EventFixer {
 
     @Override
     protected void decorateEvent() {
-        if (securityMarkingExpression != null) {
-            try {
-                AccessExpression ae = AccessExpressionUtil.normalize(ACCESS.newExpression(securityMarkingExpression));
-                event.setSecurityMarkings(AccessExpressionMarkings.builder().accessExpression(ae).build());
-            } catch (Exception e) {
-                log.error("Could not set security markings for the event", e);
-                throw new RuntimeException(e);
-            }
+        if (null != this.securityMarkings && !this.securityMarkings.isEmpty()) {
+            event.setSecurityMarkings(securityMarkings);
+            event.setVisibility(securityMarkings.toColumnVisibility());
         }
 
         // now validate
@@ -176,14 +171,15 @@ public class CSVRecordReader extends CSVReaderBase implements EventFixer {
         }
 
         // If fieldName is a security marking field (as configured by EVENT_SECURITY_MARKING_FIELD_NAMES),
-        // then put the marking value into this.securityMarkings, where the key is the field name for the marking
-        // (as configured by EVENT_SECURITY_MARKING_FIELD_DOMAINS)
+        // then accumulate the marking value into this.securityMarkings
         if (this.csvHelper.getSecurityMarkingFieldDomainMap().containsKey(fieldName)) {
             if (!StringUtils.isEmpty(fieldValue)) {
-                if (securityMarkingExpression == null) {
-                    securityMarkingExpression = fieldValue;
+                AccessExpression ae = AccessExpressionUtil.normalize(AccessExpressionMarkings.ACCESS.newExpression(fieldValue));
+                AccessExpressionMarkings newMarking = AccessExpressionMarkings.builder().accessExpression(ae).build();
+                if (securityMarkings == null) {
+                    securityMarkings = newMarking;
                 } else {
-                    securityMarkingExpression = "(" + securityMarkingExpression + ")&(" + fieldValue + ")";
+                    securityMarkings = new MarkingFunctions.Default().combine(securityMarkings, newMarking);
                 }
             }
         }

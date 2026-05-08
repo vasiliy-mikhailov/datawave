@@ -197,7 +197,7 @@ public class SimpleField extends FieldBase<SimpleField> implements Serializable,
             if (message.value != null)
                 output.writeObject(4, message.value, message.value.cachedSchema(), false);
             if (message.markings != null) {
-                // Serialize markings as the expression string for backward compat
+                // Serialize markings as the expression string for backward compatibility
                 AccessExpression ae = message.markings.toAccessExpression();
                 if (ae != null && ae.getExpression() != null) {
                     output.writeString(5, ae.getExpression(), false);
@@ -227,6 +227,7 @@ public class SimpleField extends FieldBase<SimpleField> implements Serializable,
                         if (expr != null && !expr.isEmpty()) {
                             message.markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
                         }
+                        break;
                     default:
                         input.handleUnknownField(number, this);
                         break;

@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Date;
 
+import org.apache.accumulo.access.AccessExpression;
 import org.apache.accumulo.core.data.Key;
 import org.apache.accumulo.core.data.Value;
 import org.apache.accumulo.core.security.ColumnVisibility;
@@ -134,7 +135,12 @@ public class ErrorDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> implements ExtendedData
 
         this.conf = context.getConfiguration();
 
-        defaultVisibility = markingsHelper.getDefaultMarkings().toAccessExpression().getExpression().getBytes(UTF_8);
+        if (markingsHelper != null && markingsHelper.getDefaultMarkings() != null) {
+            AccessExpression ae = markingsHelper.getDefaultMarkings().toAccessExpression();
+            if (ae != null) {
+                defaultVisibility = ae.getExpression().getBytes(UTF_8);
+            }
+        }
 
         // Initialize a UID builder based on the configuration
         uidBuilder = UID.builder(conf);
@@ -313,11 +319,10 @@ public class ErrorDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> implements ExtendedData
      *            the value holding the markings
      * @return the visibility
      */
-    @SuppressWarnings("unchecked")
     protected byte[] getVisibility(RawRecordContainer event, NormalizedContentInterface value) {
         byte[] visibility;
         if (value != null && value.getMarkings() != null && !value.getMarkings().isEmpty()) {
-            visibility = value.getMarkings().toAccessExpression().getExpression().getBytes(UTF_8);
+            visibility = flatten(value.getMarkings().toColumnVisibility());
         } else if (event.getVisibility() != null) {
             visibility = flatten(event.getVisibility());
         } else {

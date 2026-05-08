@@ -29,7 +29,6 @@ import datawave.ingest.mapreduce.handler.ExtendedDataTypeHandler;
 import datawave.ingest.mapreduce.job.BulkIngestKey;
 import datawave.ingest.mapreduce.job.writer.ContextWriter;
 import datawave.ingest.metadata.RawRecordMetadata;
-import datawave.marking.AccessExpressionUtil;
 import datawave.marking.MarkingFunctions;
 import datawave.marking.Markings;
 import datawave.util.StringUtils;
@@ -256,25 +255,24 @@ public class AtomDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> implements ExtendedDataT
      *            the value
      * @return the visibility
      */
-
-    @SuppressWarnings("unchecked")
     protected String getColumnQualifier(RawRecordContainer event, NormalizedContentInterface value) {
+        ColumnVisibility visibility = event.getVisibility();
         Markings<?> markings = value.getMarkings();
         if (markings != null && !markings.isEmpty()) {
-            return markings.toAccessExpression().getExpression();
+            visibility = markings.toColumnVisibility();
         }
-        return flatten(event.getVisibility());
+        return flatten(visibility);
     }
 
     /**
-     * Normalize a ColumnVisibility expression via AccessExpression.
+     * Create a flattened visibility, using the cache if possible
      *
      * @param vis
      *            the column visibility
-     * @return the normalized visibility string
+     * @return the flattened visibility
      */
     protected String flatten(ColumnVisibility vis) {
-        return AccessExpressionUtil.normalize(AccessExpressionUtil.toAccessExpression(vis)).getExpression();
+        return new String(markingFunctions.flatten(vis));
     }
 
 }

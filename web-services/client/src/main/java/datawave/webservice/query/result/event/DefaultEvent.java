@@ -16,6 +16,7 @@ import javax.xml.bind.annotation.XmlTransient;
 
 import org.apache.commons.lang.builder.EqualsBuilder;
 
+import datawave.marking.AccessExpressionMarkings;
 import datawave.webservice.query.data.ObjectSizeOf;
 import io.protostuff.Input;
 import io.protostuff.Message;
@@ -29,11 +30,11 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
     private static final long serialVersionUID = 2390592143914560317L;
 
     @XmlElement(name = "Metadata")
-    private Metadata metadata = null;
+    private Metadata metadata;
 
     @XmlElementWrapper(name = "Fields")
     @XmlElement(name = "Field")
-    private List<DefaultField> fields = null;
+    private List<DefaultField> fields;
 
     public List<DefaultField> getFields() {
         return fields;
@@ -63,7 +64,7 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
 
             EqualsBuilder eb = new EqualsBuilder();
 
-            eb.append(this.getMarkings(), v.getMarkings());
+            eb.append(this.markings, v.markings);
             eb.append(this.metadata, v.metadata);
             eb.append(this.fields, v.fields);
             return eb.isEquals();
@@ -74,7 +75,7 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
 
     @Override
     public int hashCode() {
-        int result = getMarkings() != null ? getMarkings().hashCode() : 0;
+        int result = markings != null ? markings.hashCode() : 0;
         result = 31 * result + (metadata != null ? metadata.hashCode() : 0);
         result = 31 * result + (fields != null ? fields.hashCode() : 0);
         return result;
@@ -108,6 +109,9 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
         }
 
         public void writeTo(Output output, DefaultEvent message) throws IOException {
+            if (message.markings != null)
+                output.writeObject(1, (AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA, false);
+
             if (message.metadata != null) {
                 output.writeObject(2, message.metadata, Metadata.getSchema(), false);
             }
@@ -131,9 +135,7 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
             while ((number = input.readFieldNumber(this)) != 0) {
                 switch (number) {
                     case 1:
-                        // legacy markings map — consume but discard
-                        HashMap<String,String> legacyMarkings = new HashMap<>();
-                        input.mergeObject(legacyMarkings, MapSchema.SCHEMA);
+                        input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     case 2:
                         message.metadata = input.mergeObject(null, Metadata.getSchema());
@@ -170,7 +172,7 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
 
         public int getFieldNumber(String name) {
             final Integer number = fieldMap.get(name);
-            return number == null ? 0 : number.intValue();
+            return number == null ? 0 : number;
         }
 
         final HashMap<String,Integer> fieldMap = new HashMap<String,Integer>();

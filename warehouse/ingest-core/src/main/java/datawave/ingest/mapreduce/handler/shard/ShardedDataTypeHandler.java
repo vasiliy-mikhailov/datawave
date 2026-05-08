@@ -1,7 +1,5 @@
 package datawave.ingest.mapreduce.handler.shard;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -1130,13 +1128,13 @@ public abstract class ShardedDataTypeHandler<KEYIN> extends StatsDEnabledDataTyp
      *            the entry value
      * @return the visibility
      */
-    @SuppressWarnings("unchecked")
     public byte[] getVisibility(RawRecordContainer event, NormalizedContentInterface value) {
+        ColumnVisibility visibility = event.getVisibility();
         Markings<?> markings = value.getMarkings();
         if (markings != null && !markings.isEmpty()) {
-            return markings.toAccessExpression().getExpression().getBytes(UTF_8);
+            visibility = markings.toColumnVisibility();
         }
-        return flatten(event.getVisibility());
+        return flatten(visibility);
     }
 
     /**

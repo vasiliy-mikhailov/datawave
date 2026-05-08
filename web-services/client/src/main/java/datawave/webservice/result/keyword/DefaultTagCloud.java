@@ -18,6 +18,7 @@ import javax.xml.bind.annotation.XmlElementWrapper;
 import javax.xml.bind.annotation.XmlTransient;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
+import datawave.marking.AccessExpressionMarkings;
 import datawave.webservice.query.result.event.MapSchema;
 import datawave.webservice.xml.util.StringMapAdapter;
 import io.protostuff.Input;
@@ -98,6 +99,9 @@ public class DefaultTagCloud extends TagCloudBase<DefaultTagCloud,DefaultTagClou
         }
 
         public void writeTo(Output output, DefaultTagCloud message) throws IOException {
+            if (message.markings != null)
+                output.writeObject(1, (AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA, false);
+
             if (message.language != null) {
                 output.writeString(2, message.language, false);
             }
@@ -125,9 +129,7 @@ public class DefaultTagCloud extends TagCloudBase<DefaultTagCloud,DefaultTagClou
             while ((number = input.readFieldNumber(this)) != 0) {
                 switch (number) {
                     case 1:
-                        // legacy markings map — consume but discard
-                        HashMap<String,String> legacyMarkings = new HashMap<>();
-                        input.mergeObject(legacyMarkings, MapSchema.SCHEMA);
+                        input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     case 2:
                         message.language = input.readString();
@@ -193,13 +195,13 @@ public class DefaultTagCloud extends TagCloudBase<DefaultTagCloud,DefaultTagClou
         }
 
         DefaultTagCloud otherCloud = (DefaultTagCloud) other;
-        return Objects.equals(this.getMarkings(), otherCloud.getMarkings()) && Objects.equals(this.language, otherCloud.language)
+        return Objects.equals(this.markings, otherCloud.markings) && Objects.equals(this.language, otherCloud.language)
                         && Objects.equals(this.metadata, otherCloud.metadata) && this.tags.size() == otherCloud.tags.size()
                         && new HashSet<>(this.tags).containsAll(otherCloud.tags);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getMarkings(), language, metadata, tags);
+        return Objects.hash(markings, language, metadata, tags);
     }
 }

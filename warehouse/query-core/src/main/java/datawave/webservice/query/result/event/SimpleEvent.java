@@ -1,5 +1,7 @@
 package datawave.webservice.query.result.event;
 
+import static datawave.marking.AccessExpressionMarkings.ACCESS;
+
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -14,6 +16,10 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlElementWrapper;
 import javax.xml.bind.annotation.XmlTransient;
 
+import org.apache.accumulo.access.AccessExpression;
+
+import datawave.marking.AccessExpressionMarkings;
+import datawave.marking.Markings;
 import datawave.webservice.query.data.ObjectSizeOf;
 import io.protostuff.Input;
 import io.protostuff.Message;
@@ -25,6 +31,9 @@ import io.protostuff.Schema;
 public class SimpleEvent extends EventBase<SimpleEvent,SimpleField> implements Serializable, Message<SimpleEvent>, ObjectSizeOf {
 
     private static final long serialVersionUID = -1963967131747306439L;
+
+    @XmlElementWrapper(name = "Markings")
+    private Markings<?> markings;
 
     @XmlElement(name = "Metadata")
     private Metadata metadata = null;
@@ -96,7 +105,13 @@ public class SimpleEvent extends EventBase<SimpleEvent,SimpleField> implements S
                         output.writeObject(2, field, SimpleField.getSchema(), true);
                 }
             }
-            // markings field 3 no longer written; markings are now on the parent EventBase
+            if (message.markings != null) {
+                // Serialize markings as the expression string for backward compatibility
+                AccessExpression ae = message.markings.toAccessExpression();
+                if (ae != null && ae.getExpression() != null) {
+                    output.writeString(3, ae.getExpression(), false);
+                }
+            }
         }
 
         public void mergeFrom(Input input, SimpleEvent message) throws IOException {
@@ -113,9 +128,11 @@ public class SimpleEvent extends EventBase<SimpleEvent,SimpleField> implements S
                         message.fields.add(f);
                         break;
                     case 3:
-                        // legacy markings map — consume but discard
-                        HashMap<String,String> legacyMarkings = new HashMap<>();
-                        input.mergeObject(legacyMarkings, MapSchema.SCHEMA);
+                        String expr = input.readString();
+                        if (expr != null && !expr.isEmpty()) {
+                            message.markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
+                        }
+                        break;
                     default:
                         input.handleUnknownField(number, this);
                         break;
