@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.xml.bind.annotation.XmlAccessType;
@@ -72,7 +73,7 @@ public class DefaultMetadataField extends MetadataFieldBase<DefaultMetadataField
     private String lastUpdated;
 
     public Boolean isIndexOnly() {
-        return indexOnly == null ? false : indexOnly;
+        return indexOnly != null && indexOnly;
     }
 
     public Boolean isForwardIndexed() {
@@ -249,10 +250,9 @@ public class DefaultMetadataField extends MetadataFieldBase<DefaultMetadataField
                         int size = input.readInt32();
                         message.descriptions = new HashSet<>(size);
                         for (int i = 0; i < size; i++) {
-                            // legacy markings map — consume but discard
-                            HashMap<String,String> legacyMarkings = new HashMap<>();
-                            input.mergeObject(legacyMarkings, MapSchema.SCHEMA);
-                            message.descriptions.add(new DefaultDescription(input.readString()));
+                            Map<String,String> markings = new HashMap<>();
+                            input.mergeObject(markings, MapSchema.SCHEMA);
+                            message.descriptions.add(new DefaultDescription(input.readString(), markings));
                         }
                         break;
                     case 10:
@@ -295,8 +295,7 @@ public class DefaultMetadataField extends MetadataFieldBase<DefaultMetadataField
             output.writeInt32(9, message.getDescriptions().size(), false);
             for (DescriptionBase desc : message.getDescriptions()) {
                 output.writeString(9, desc.getDescription(), true);
-                // Write empty markings map for backward compat with old protostuff readers
-                output.writeObject(9, new HashMap<String,String>(), MapSchema.SCHEMA, false);
+                output.writeObject(9, desc.getMarkingsMap(), MapSchema.SCHEMA, false);
             }
             output.writeString(10, message.lastUpdated, false);
             output.writeBool(11, message.tokenized, false);

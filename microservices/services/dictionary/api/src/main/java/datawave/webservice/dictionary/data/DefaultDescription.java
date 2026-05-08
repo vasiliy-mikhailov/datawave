@@ -105,7 +105,7 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
     }
 
     @XmlTransient
-    private static final Schema<DefaultDescription> SCHEMA = new Schema<DefaultDescription>() {
+    private static final Schema<DefaultDescription> SCHEMA = new Schema<>() {
         public DefaultDescription newMessage() {
             return new DefaultDescription();
         }
@@ -130,7 +130,8 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
             if (message.description != null) {
                 output.writeString(1, message.description, false);
             }
-            // markings field 2 no longer written via MapSchema; markingsMap is bridged via Markings<?>
+            if (message.markingsMap != null)
+                output.writeObject(1, message.markingsMap, MapSchema.SCHEMA, false);
         }
 
         public void mergeFrom(Input input, DefaultDescription message) throws IOException {
@@ -141,9 +142,8 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
                         message.description = input.readString();
                         break;
                     case 2:
-                        // legacy markings map — consume but discard
-                        HashMap<String,String> legacyMarkings = new HashMap<>();
-                        input.mergeObject(legacyMarkings, MapSchema.SCHEMA);
+                        message.markingsMap = new HashMap<>();
+                        input.mergeObject(message.markingsMap, MapSchema.SCHEMA);
                         break;
                     default:
                         input.handleUnknownField(number, this);

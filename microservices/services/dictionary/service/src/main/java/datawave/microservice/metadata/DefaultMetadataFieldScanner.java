@@ -16,7 +16,6 @@ import org.apache.accumulo.core.client.TableNotFoundException;
 import org.apache.accumulo.core.data.Key;
 import org.apache.accumulo.core.data.Range;
 import org.apache.accumulo.core.data.Value;
-import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.hadoop.io.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -273,14 +272,10 @@ public class DefaultMetadataFieldScanner {
         }
 
         // Extract the description from the current value and add it to the current {@link DefaultMetadataField}.
-        private void setDescriptions() {
+        private void setDescriptions() throws MarkingFunctions.Exception {
             DefaultDescription description = responseObjectFactory.getDescription();
             description.setDescription(currValue.toString());
-            try {
-                description.setMarkings(markingFunctions.translateFromColumnVisibility(new ColumnVisibility(currKey.getColumnVisibility())));
-            } catch (MarkingFunctions.Exception e) {
-                throw new RuntimeException(e);
-            }
+            description.setMarkings(markingFunctions.translateFromColumnVisibility(currKey.getColumnVisibilityParsed()));
             currField.getDescriptions().add(description);
         }
 

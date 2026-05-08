@@ -177,7 +177,7 @@ public class MetadataDescriptionsHelper<DESC extends DescriptionBase<DESC>> {
 
     }
 
-    protected SetMultimap<MetadataEntry,DESC> loadDescriptions() throws TableNotFoundException {
+    protected SetMultimap<MetadataEntry,DESC> loadDescriptions() throws TableNotFoundException, MarkingFunctions.Exception {
         if (log.isTraceEnabled())
             log.trace("loadDescriptions from table: " + metadataTableName);
         // unlike other entries, the desc colf entries have many auths set. We'll use the fullUserAuths in the scanner instead
@@ -202,11 +202,7 @@ public class MetadataDescriptionsHelper<DESC extends DescriptionBase<DESC>> {
 
     }
 
-    private Markings<?> getMarkings(Key k) {
-        try {
-            return markingFunctions.translateFromColumnVisibility(k.getColumnVisibilityParsed());
-        } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
-        }
+    private Markings<?> getMarkings(Key k) throws MarkingFunctions.Exception {
+        return markingFunctions.translateFromColumnVisibility(k.getColumnVisibilityParsed());
     }
 }

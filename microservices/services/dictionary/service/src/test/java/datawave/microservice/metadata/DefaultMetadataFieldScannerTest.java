@@ -50,7 +50,7 @@ public class DefaultMetadataFieldScannerTest {
     private static final String[] AUTH = {"PRIVATE"};
     private static final Set<Authorizations> AUTHS = Collections.singleton(new Authorizations(AUTH));
 
-    private static final ResponseObjectFactory<DefaultDescription,DefaultDataDictionary,DefaultMetadataField,DefaultDictionaryField,DefaultFields> RESPONSE_OBJECT_FACTORY = new ResponseObjectFactory<DefaultDescription,DefaultDataDictionary,DefaultMetadataField,DefaultDictionaryField,DefaultFields>() {
+    private static final ResponseObjectFactory<DefaultDescription,DefaultDataDictionary,DefaultMetadataField,DefaultDictionaryField,DefaultFields> RESPONSE_OBJECT_FACTORY = new ResponseObjectFactory<>() {
         @Override
         public DefaultDataDictionary getDataDictionary() {
             return null;
