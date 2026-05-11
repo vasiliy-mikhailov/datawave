@@ -4,6 +4,7 @@ import static datawave.marking.AccessExpressionMarkings.ACCESS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,9 +15,14 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import io.protostuff.LinkedBuffer;
+import io.protostuff.ProtostuffIOUtil;
+import io.protostuff.Schema;
+
 public class AccessExpressionMarkingsTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Schema<AccessExpressionMarkings> SCHEMA = AccessExpressionMarkings.SCHEMA;
 
     // -- getMarkings / toAccessExpression --
 
@@ -175,5 +181,98 @@ public class AccessExpressionMarkingsTest {
         AccessExpressionMarkings b = AccessExpressionMarkings.create("A&B");
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    // -- Protostuff Schema metadata --
+
+    @Test
+    public void testSchemaGetFieldNameKnown() {
+        assertEquals(AccessExpressionMarkings.COLUMN_VISIBILITY_KEY, SCHEMA.getFieldName(1));
+    }
+
+    @Test
+    public void testSchemaGetFieldNameUnknown() {
+        assertNull(SCHEMA.getFieldName(0));
+        assertNull(SCHEMA.getFieldName(2));
+    }
+
+    @Test
+    public void testSchemaGetFieldNumberKnown() {
+        assertEquals(1, SCHEMA.getFieldNumber(AccessExpressionMarkings.COLUMN_VISIBILITY_KEY));
+    }
+
+    @Test
+    public void testSchemaGetFieldNumberUnknown() {
+        assertEquals(0, SCHEMA.getFieldNumber("nonExistentField"));
+    }
+
+    @Test
+    public void testSchemaIsInitialized() {
+        assertTrue(SCHEMA.isInitialized(AccessExpressionMarkings.create("A")));
+        assertTrue(SCHEMA.isInitialized(AccessExpressionMarkings.builder().build()));
+    }
+
+    @Test
+    public void testSchemaNewMessage() {
+        AccessExpressionMarkings msg = SCHEMA.newMessage();
+        assertNotNull(msg);
+        assertTrue(msg.isEmpty());
+    }
+
+    @Test
+    public void testSchemaMessageName() {
+        assertEquals("AccessExpressionMarkings", SCHEMA.messageName());
+    }
+
+    @Test
+    public void testSchemaMessageFullName() {
+        assertEquals("datawave.marking.AccessExpressionMarkings", SCHEMA.messageFullName());
+    }
+
+    @Test
+    public void testSchemaTypeClass() {
+        assertEquals(AccessExpressionMarkings.class, SCHEMA.typeClass());
+    }
+
+    // -- Protostuff Schema round-trip serialization --
+
+    @Test
+    public void testProtostuffRoundTrip() {
+        AccessExpressionMarkings original = AccessExpressionMarkings.create("(A&B)|C");
+
+        LinkedBuffer buffer = LinkedBuffer.allocate();
+        byte[] bytes = ProtostuffIOUtil.toByteArray(original, SCHEMA, buffer);
+
+        AccessExpressionMarkings deserialized = SCHEMA.newMessage();
+        ProtostuffIOUtil.mergeFrom(bytes, deserialized, SCHEMA);
+
+        assertEquals(original.getColumnVisibilityString(), deserialized.getColumnVisibilityString());
+    }
+
+    @Test
+    public void testProtostuffRoundTripEmpty() {
+        AccessExpressionMarkings original = AccessExpressionMarkings.builder().accessExpression(null).build();
+
+        LinkedBuffer buffer = LinkedBuffer.allocate();
+        byte[] bytes = ProtostuffIOUtil.toByteArray(original, SCHEMA, buffer);
+
+        AccessExpressionMarkings deserialized = SCHEMA.newMessage();
+        ProtostuffIOUtil.mergeFrom(bytes, deserialized, SCHEMA);
+
+        assertTrue(deserialized.isEmpty());
+    }
+
+    @Test
+    public void testProtostuffRoundTripComplexExpression() {
+        AccessExpressionMarkings original = AccessExpressionMarkings.create("(A&B)|(C&D&E)");
+
+        LinkedBuffer buffer = LinkedBuffer.allocate();
+        byte[] bytes = ProtostuffIOUtil.toByteArray(original, SCHEMA, buffer);
+
+        AccessExpressionMarkings deserialized = SCHEMA.newMessage();
+        ProtostuffIOUtil.mergeFrom(bytes, deserialized, SCHEMA);
+
+        assertEquals("(A&B)|(C&D&E)", deserialized.getColumnVisibilityString());
+        assertFalse(deserialized.isEmpty());
     }
 }
