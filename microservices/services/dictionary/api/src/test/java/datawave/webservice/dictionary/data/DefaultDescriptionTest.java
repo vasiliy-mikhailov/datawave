@@ -37,7 +37,7 @@ public class DefaultDescriptionTest {
 
         String result = out.toString();
 
-        assertTrue(result.contains("<markings>PRIVATE</markings>"));
+        assertTrue(result.contains("<columnVisibility>PRIVATE</columnVisibility>"));
         assertTrue(result.contains("<description>my description</description>"));
     }
 
@@ -83,7 +83,9 @@ public class DefaultDescriptionTest {
                         + "            <datatype>myType</datatype>\n"
                         + "            <descriptions>\n"
                         + "                <description>my description</description>\n"
-                        + "                <markings>PRIVATE</markings>\n"
+                        + "                <markings>\n"
+                        + "                    <columnVisibility>PRIVATE</columnVisibility>\n"
+                        + "                </markings>\n"
                         + "            </descriptions>\n"
                         + "            <fieldName>myField</fieldName>\n"
                         + "        </Field>\n"

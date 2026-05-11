@@ -1,7 +1,5 @@
 package datawave.webservice.query.result.event;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.HashMap;
@@ -16,7 +14,6 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlElementWrapper;
 import javax.xml.bind.annotation.XmlTransient;
 
-import org.apache.accumulo.access.AccessExpression;
 import org.apache.commons.lang.builder.EqualsBuilder;
 import org.apache.commons.lang.builder.HashCodeBuilder;
 
@@ -197,11 +194,7 @@ public class SimpleField extends FieldBase<SimpleField> implements Serializable,
             if (message.value != null)
                 output.writeObject(4, message.value, message.value.cachedSchema(), false);
             if (message.markings != null) {
-                // Serialize markings as the expression string for backward compatibility
-                AccessExpression ae = message.markings.toAccessExpression();
-                if (ae != null && ae.getExpression() != null) {
-                    output.writeString(5, ae.getExpression(), false);
-                }
+                output.writeObject(5, (AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA, false);
             }
         }
 
@@ -223,10 +216,8 @@ public class SimpleField extends FieldBase<SimpleField> implements Serializable,
                         message.value = input.mergeObject(null, TypedValue.getSchema());
                         break;
                     case 5:
-                        String expr = input.readString();
-                        if (expr != null && !expr.isEmpty()) {
-                            message.markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
-                        }
+                        message.markings = AccessExpressionMarkings.builder().build();
+                        input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     default:
                         input.handleUnknownField(number, this);

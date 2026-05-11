@@ -37,7 +37,6 @@ public class DocumentGrouperTest {
     private static final ColumnVisibility COLVIS_E = new ColumnVisibility("E");
     private static final ColumnVisibility COLVIS_I = new ColumnVisibility("I");
     private static final ColumnVisibility COLVIS_ALL_E_I = new ColumnVisibility("ALL&E&I");
-
     private static final Key key = new Key("test_key");
     private static final Multimap<String,String> inverseReverseMap = HashMultimap.create();
     private static final Map<String,String> reverseMap = new HashMap<>();

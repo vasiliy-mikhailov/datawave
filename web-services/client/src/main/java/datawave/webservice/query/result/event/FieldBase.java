@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlSeeAlso;
 
 import org.apache.accumulo.access.AccessExpression;
 import org.apache.accumulo.core.security.ColumnVisibility;
@@ -14,7 +13,6 @@ import datawave.webservice.query.util.TypedValue;
 import io.protostuff.Message;
 
 @XmlAccessorType(XmlAccessType.NONE)
-@XmlSeeAlso(DefaultField.class)
 public abstract class FieldBase<T> implements HasMarkings, Message<T> {
 
     protected transient Markings<?> markings;

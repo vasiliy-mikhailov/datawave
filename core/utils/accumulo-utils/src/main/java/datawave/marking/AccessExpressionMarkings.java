@@ -6,8 +6,8 @@ import java.util.HashMap;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlTransient;
-import javax.xml.bind.annotation.XmlValue;
 
 import org.apache.accumulo.access.Access;
 import org.apache.accumulo.access.AccessExpression;
@@ -60,7 +60,7 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
     }
 
     @JsonProperty(COLUMN_VISIBILITY_KEY)
-    @XmlValue
+    @XmlElement(name = COLUMN_VISIBILITY_KEY)
     public String getColumnVisibilityString() {
         return accessExpression != null ? accessExpression.getExpression() : "";
     }

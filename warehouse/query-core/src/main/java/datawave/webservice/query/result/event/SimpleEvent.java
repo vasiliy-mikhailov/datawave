@@ -1,7 +1,5 @@
 package datawave.webservice.query.result.event;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -15,8 +13,6 @@ import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlElementWrapper;
 import javax.xml.bind.annotation.XmlTransient;
-
-import org.apache.accumulo.access.AccessExpression;
 
 import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.Markings;
@@ -106,11 +102,7 @@ public class SimpleEvent extends EventBase<SimpleEvent,SimpleField> implements S
                 }
             }
             if (message.markings != null) {
-                // Serialize markings as the expression string for backward compatibility
-                AccessExpression ae = message.markings.toAccessExpression();
-                if (ae != null && ae.getExpression() != null) {
-                    output.writeString(3, ae.getExpression(), false);
-                }
+                output.writeObject(3, (AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA, false);
             }
         }
 
@@ -128,10 +120,8 @@ public class SimpleEvent extends EventBase<SimpleEvent,SimpleField> implements S
                         message.fields.add(f);
                         break;
                     case 3:
-                        String expr = input.readString();
-                        if (expr != null && !expr.isEmpty()) {
-                            message.markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
-                        }
+                        message.markings = AccessExpressionMarkings.builder().build();
+                        input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     default:
                         input.handleUnknownField(number, this);
@@ -148,8 +138,6 @@ public class SimpleEvent extends EventBase<SimpleEvent,SimpleField> implements S
                     return "fields";
                 case 3:
                     return "markings";
-                case 4:
-                    return "payload";
                 default:
                     return null;
             }

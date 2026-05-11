@@ -163,14 +163,9 @@ public class DocumentTransformer extends DocumentTransformerSupport<Entry<Key,Va
     }
 
     protected EventBase buildResponse(Document document, Key documentKey, ColumnVisibility eventCV, String colf, String row,
-                    MarkingFunctions<?> markingFunctions) {
+                    MarkingFunctions<?> markingFunctions) throws MarkingFunctions.Exception {
 
-        Markings<?> markings;
-        try {
-            markings = markingFunctions.translateFromColumnVisibility(eventCV);
-        } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
-        }
+        Markings<?> markings = markingFunctions.translateFromColumnVisibility(eventCV);
 
         EventBase event = null;
         final Collection<FieldBase<?>> documentFields = buildDocumentFields(documentKey, null, document, eventCV, markingFunctions);

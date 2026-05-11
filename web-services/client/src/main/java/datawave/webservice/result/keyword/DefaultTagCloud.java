@@ -19,6 +19,7 @@ import javax.xml.bind.annotation.XmlTransient;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import datawave.marking.AccessExpressionMarkings;
+import datawave.marking.Markings;
 import datawave.webservice.query.result.event.MapSchema;
 import datawave.webservice.xml.util.StringMapAdapter;
 import io.protostuff.Input;
@@ -32,6 +33,9 @@ public class DefaultTagCloud extends TagCloudBase<DefaultTagCloud,DefaultTagClou
 
     private static final long serialVersionUID = 6614332701390895105L;
 
+    @XmlElement(name = "markings")
+    private Markings<?> markings;
+
     @XmlElement(name = "language")
     private String language = null;
 
@@ -42,6 +46,16 @@ public class DefaultTagCloud extends TagCloudBase<DefaultTagCloud,DefaultTagClou
     @XmlElementWrapper(name = "tags")
     @XmlElement(name = "tag")
     private List<DefaultTagCloudEntry> tags = null;
+
+    @Override
+    public Markings<?> getMarkings() {
+        return markings;
+    }
+
+    @Override
+    public void setMarkings(Markings<?> markings) {
+        this.markings = markings;
+    }
 
     @Override
     public String getLanguage() {
@@ -129,6 +143,7 @@ public class DefaultTagCloud extends TagCloudBase<DefaultTagCloud,DefaultTagClou
             while ((number = input.readFieldNumber(this)) != 0) {
                 switch (number) {
                     case 1:
+                        message.markings = AccessExpressionMarkings.builder().build();
                         input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     case 2:

@@ -64,7 +64,8 @@ public class FieldIndexCountQueryTransformer extends BaseQueryLogicTransformer<E
         try {
             markings = markingFunctions.translateFromColumnVisibilityForAuths(val.getColumnVisibility(), this.auths);
         } catch (MarkingFunctions.Exception e) {
-            throw new RuntimeException(e);
+            log.error("could not translate " + val.getColumnVisibility() + " to markings, skipping entry");
+            return null;
         }
         if (null == markings || markings.isEmpty()) {
             // can't process this one because we did not have valid security markings

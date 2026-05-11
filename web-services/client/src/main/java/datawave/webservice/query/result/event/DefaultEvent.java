@@ -17,6 +17,7 @@ import javax.xml.bind.annotation.XmlTransient;
 import org.apache.commons.lang.builder.EqualsBuilder;
 
 import datawave.marking.AccessExpressionMarkings;
+import datawave.marking.Markings;
 import datawave.webservice.query.data.ObjectSizeOf;
 import io.protostuff.Input;
 import io.protostuff.Message;
@@ -28,6 +29,9 @@ import io.protostuff.Schema;
 public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implements Serializable, Message<DefaultEvent>, ObjectSizeOf {
 
     private static final long serialVersionUID = 2390592143914560317L;
+
+    @XmlElement(name = "Markings")
+    private Markings<?> markings;
 
     @XmlElement(name = "Metadata")
     private Metadata metadata;
@@ -47,6 +51,17 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
     @Override
     public String toString() {
         return getMarkings() + ": " + (this.fields != null ? this.fields.toString() : "fields are null");
+    }
+
+    @Override
+    @XmlElement(name = "Markings", type = AccessExpressionMarkings.class)
+    public Markings<?> getMarkings() {
+        return this.markings;
+    }
+
+    @Override
+    public void setMarkings(Markings<?> markings) {
+        this.markings = markings;
     }
 
     public Metadata getMetadata() {
@@ -135,6 +150,7 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
             while ((number = input.readFieldNumber(this)) != 0) {
                 switch (number) {
                     case 1:
+                        message.markings = AccessExpressionMarkings.builder().build();
                         input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     case 2:

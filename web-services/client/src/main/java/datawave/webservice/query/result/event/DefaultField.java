@@ -37,6 +37,8 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
 
     private static final long serialVersionUID = -3982566563059126017L;
 
+    @XmlElement(name = "Markings")
+    private Markings<?> markings;
     @XmlAttribute(name = "columnVisibility")
     private String columnVisibility;
     @XmlAttribute(name = "timestamp")
@@ -70,6 +72,7 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
         this.markings = markings;
     }
 
+    @Override
     public Markings<?> getMarkings() {
         return markings;
     }
@@ -223,6 +226,7 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
             while ((number = input.readFieldNumber(this)) != 0) {
                 switch (number) {
                     case 1:
+                        message.markings = AccessExpressionMarkings.builder().build();
                         input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     case 2:

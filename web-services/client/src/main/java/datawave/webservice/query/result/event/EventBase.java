@@ -4,14 +4,11 @@ import java.util.List;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlSeeAlso;
-import javax.xml.bind.annotation.XmlTransient;
 
 import datawave.marking.Markings;
 import io.protostuff.Message;
 
 @XmlAccessorType(XmlAccessType.NONE)
-@XmlSeeAlso(DefaultEvent.class)
 public abstract class EventBase<T,F extends FieldBase<F>> implements HasMarkings, Message<T> {
 
     protected transient Markings<?> markings;
@@ -45,7 +42,6 @@ public abstract class EventBase<T,F extends FieldBase<F>> implements HasMarkings
 
     public abstract void setFields(List<F> fields);
 
-    @XmlTransient
     public abstract List<F> getFields();
 
     public Markings<?> getMarkings() {
