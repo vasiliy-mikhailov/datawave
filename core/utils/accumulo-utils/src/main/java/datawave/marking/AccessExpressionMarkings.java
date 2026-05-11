@@ -4,7 +4,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlTransient;
+import javax.xml.bind.annotation.XmlValue;
 
 import org.apache.accumulo.access.Access;
 import org.apache.accumulo.access.AccessExpression;
@@ -18,11 +21,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.protostuff.Input;
 import io.protostuff.Output;
 import io.protostuff.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@XmlAccessorType(XmlAccessType.NONE)
 @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE, isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class AccessExpressionMarkings implements Markings<AccessExpression> {
     public static final Access ACCESS = Access.builder().build();
@@ -52,8 +60,13 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
     }
 
     @JsonProperty(COLUMN_VISIBILITY_KEY)
+    @XmlValue
     public String getColumnVisibilityString() {
         return accessExpression != null ? accessExpression.getExpression() : "";
+    }
+
+    public void setColumnVisibilityString(String expr) {
+        this.accessExpression = ACCESS.newExpression(expr != null ? expr : "");
     }
 
     @JsonCreator

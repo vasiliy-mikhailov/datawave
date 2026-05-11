@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import datawave.accumulo.inmemory.InMemoryAccumuloClient;
 import datawave.accumulo.inmemory.InMemoryInstance;
 import datawave.data.ColumnFamilyConstants;
+import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.MarkingFunctions;
 import datawave.microservice.Connection;
 import datawave.microservice.dictionary.config.ResponseObjectFactory;
@@ -276,11 +277,7 @@ public class DefaultMetadataFieldScannerTest {
     private DefaultDescription createDescription(String descriptionText) {
         DefaultDescription description = new DefaultDescription();
         description.setDescription(descriptionText);
-
-        Map<String,String> markings = new HashMap<>();
-        markings.put("columnVisibility", "PRIVATE}");
-        description.setMarkingsMap(markings);
-
+        description.setMarkings(AccessExpressionMarkings.create("PRIVATE"));
         return description;
     }
 }

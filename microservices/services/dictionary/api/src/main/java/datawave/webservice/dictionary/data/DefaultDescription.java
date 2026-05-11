@@ -1,24 +1,18 @@
 package datawave.webservice.dictionary.data;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.IOException;
 import java.io.Serializable;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 import javax.xml.bind.annotation.XmlAccessOrder;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorOrder;
 import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlTransient;
-
-import org.apache.accumulo.access.AccessExpression;
 
 import datawave.marking.AccessExpressionMarkings;
 import datawave.marking.Markings;
-import datawave.webservice.query.result.event.MapSchema;
 import io.protostuff.Input;
 import io.protostuff.Message;
 import io.protostuff.Output;
@@ -29,19 +23,18 @@ import io.protostuff.Schema;
 public class DefaultDescription extends DescriptionBase<DefaultDescription> implements Serializable, Message<DefaultDescription> {
     private static final long serialVersionUID = 6756537335803261872L;
 
-    private static final String CV_KEY = "columnVisibility";
-
     public DefaultDescription() {}
 
     public DefaultDescription(String description) {
         this.description = description;
     }
 
-    public DefaultDescription(String description, Map<String,String> markingsMap) {
+    public DefaultDescription(String description, Markings<?> markings) {
         this.description = description;
-        this.markingsMap = markingsMap;
+        this.markings = markings;
     }
 
+    @XmlElement(name = "description")
     public String getDescription() {
         return description;
     }
@@ -51,23 +44,14 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
     }
 
     @Override
-    public void setMarkings(Markings<?> markings) {
-        if (markings == null || markings.isEmpty()) {
-            this.markingsMap = null;
-        } else {
-            AccessExpression ae = markings.toAccessExpression();
-            this.markingsMap = new HashMap<>();
-            this.markingsMap.put(CV_KEY, ae.getExpression());
-        }
+    @XmlElement(name = "markings", type = AccessExpressionMarkings.class)
+    public Markings<?> getMarkings() {
+        return this.markings;
     }
 
     @Override
-    public Markings<?> getMarkings() {
-        if (this.markingsMap != null && this.markingsMap.containsKey(CV_KEY)) {
-            String expr = this.markingsMap.get(CV_KEY);
-            return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
-        }
-        return null;
+    public void setMarkings(Markings<?> markings) {
+        this.markings = markings;
     }
 
     @Override
@@ -130,8 +114,8 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
             if (message.description != null) {
                 output.writeString(1, message.description, false);
             }
-            if (message.markingsMap != null)
-                output.writeObject(1, message.markingsMap, MapSchema.SCHEMA, false);
+            if (message.markings != null)
+                output.writeObject(2, (AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA, false);
         }
 
         public void mergeFrom(Input input, DefaultDescription message) throws IOException {
@@ -142,8 +126,8 @@ public class DefaultDescription extends DescriptionBase<DefaultDescription> impl
                         message.description = input.readString();
                         break;
                     case 2:
-                        message.markingsMap = new HashMap<>();
-                        input.mergeObject(message.markingsMap, MapSchema.SCHEMA);
+                        message.markings = AccessExpressionMarkings.builder().build();
+                        input.mergeObject((AccessExpressionMarkings) message.markings, AccessExpressionMarkings.SCHEMA);
                         break;
                     default:
                         input.handleUnknownField(number, this);
