@@ -277,8 +277,6 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
     }
 
     public void setMarkings(Markings<?> markings) {
-        // validate the markings
-        markings.toAccessExpression();
         this.markings = markings;
     }
 

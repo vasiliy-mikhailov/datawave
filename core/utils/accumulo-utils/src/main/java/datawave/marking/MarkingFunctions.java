@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -69,7 +70,7 @@ public interface MarkingFunctions<T extends Markings<?>> {
         @Override
         public ColumnVisibility combineVisibilities(Collection<ColumnVisibility> visibilities) {
             AccessExpressionMarkings accessExpressionMarkings = combine(
-                            visibilities.stream().map(AccessExpressionMarkings::createMarkings).collect(Collectors.toList()));
+                            visibilities.stream().filter(Objects::nonNull).map(AccessExpressionMarkings::createMarkings).collect(Collectors.toList()));
 
             if (null == accessExpressionMarkings) {
                 // is this correct behavior, does it match other implementations?
@@ -86,6 +87,9 @@ public interface MarkingFunctions<T extends Markings<?>> {
             Set<AccessExpressionMarkings> uniqueMarkings = new HashSet<>();
 
             for (Markings<?> marking : markings) {
+                if (null == marking) {
+                    continue;
+                }
                 if (!(marking instanceof AccessExpressionMarkings)) {
                     throw new RuntimeException(String.format("Unknown markings class %s", marking.getClass().getName()));
                 }

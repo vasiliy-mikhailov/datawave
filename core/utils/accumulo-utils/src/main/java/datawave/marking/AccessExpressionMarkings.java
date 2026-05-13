@@ -62,16 +62,19 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
     @JsonProperty(COLUMN_VISIBILITY_KEY)
     @XmlElement(name = COLUMN_VISIBILITY_KEY)
     public String getColumnVisibilityString() {
-        return accessExpression != null ? accessExpression.getExpression() : "";
+        return accessExpression != null ? accessExpression.getExpression() : null;
     }
 
-    public void setColumnVisibilityString(String expr) {
-        this.accessExpression = ACCESS.newExpression(expr != null ? expr : "");
+    public void setColumnVisibilityString(String ae) {
+        this.accessExpression = ae != null ? ACCESS.newExpression(ae) : null;
     }
 
     @JsonCreator
-    public static AccessExpressionMarkings create(@JsonProperty(COLUMN_VISIBILITY_KEY) String ae) {
-        return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(ae != null ? ae : "")).build();
+    public static AccessExpressionMarkings create(@JsonProperty(COLUMN_VISIBILITY_KEY) String cv) {
+        if (cv != null && !cv.isEmpty()) {
+            return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(cv)).build();
+        }
+        return null;
     }
 
     public static AccessExpressionMarkings createMarkings(ColumnVisibility cv) {

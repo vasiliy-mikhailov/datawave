@@ -2,9 +2,14 @@ package datawave.marking;
 
 import static datawave.marking.AccessExpressionMarkings.ACCESS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
+import org.apache.accumulo.core.security.ColumnVisibility;
 import org.junit.jupiter.api.Test;
 
 public class MarkingFunctionsDefaultCombineTest {
@@ -51,5 +56,45 @@ public class MarkingFunctionsDefaultCombineTest {
         AccessExpressionMarkings expected = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("(A|B)&(A|C)")).build();
 
         assertEquals(expected, markingFunctions.combine(List.of(cv1, cv2)));
+    }
+
+    @Test
+    public void testCombineSkipsNullMarkings() throws MarkingFunctions.Exception {
+        MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
+
+        AccessExpressionMarkings aem1 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B")).build();
+        AccessExpressionMarkings aem2 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&C")).build();
+        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B&C")).build();
+
+        Collection<Markings<?>> markings = new ArrayList<>(Arrays.asList(aem1, null, aem2, null));
+        assertEquals(expected, markingFunctions.combine(markings));
+    }
+
+    @Test
+    public void testCombineAllNullMarkingsReturnsNull() throws MarkingFunctions.Exception {
+        MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
+
+        Collection<Markings<?>> markings = new ArrayList<>(Arrays.asList(null, null));
+        assertNull(markingFunctions.combine(markings));
+    }
+
+    @Test
+    public void testCombineVisibilitiesSkipsNullElements() throws MarkingFunctions.Exception {
+        MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
+
+        ColumnVisibility vis1 = new ColumnVisibility("A&B");
+        ColumnVisibility vis2 = new ColumnVisibility("A&C");
+
+        Collection<ColumnVisibility> visibilities = new ArrayList<>(Arrays.asList(vis1, null, vis2, null));
+        ColumnVisibility combined = markingFunctions.combineVisibilities(visibilities);
+        assertEquals(new ColumnVisibility("A&B&C"), combined);
+    }
+
+    @Test
+    public void testCombineVisibilitiesAllNullsReturnsEmpty() throws MarkingFunctions.Exception {
+        MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
+
+        Collection<ColumnVisibility> visibilities = new ArrayList<>(Arrays.asList(null, null));
+        assertEquals(new ColumnVisibility(), markingFunctions.combineVisibilities(visibilities));
     }
 }

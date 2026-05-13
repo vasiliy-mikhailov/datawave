@@ -63,8 +63,7 @@ public class AccessExpressionMarkingsTest {
 
     @Test
     public void testIsEmptyWithEmptyExpression() {
-        AccessExpressionMarkings markings = AccessExpressionMarkings.create("");
-        assertTrue(markings.isEmpty());
+        assertNull(AccessExpressionMarkings.create(""));
     }
 
     @Test
@@ -84,16 +83,14 @@ public class AccessExpressionMarkingsTest {
     @Test
     public void testGetColumnVisibilityStringNull() {
         AccessExpressionMarkings markings = AccessExpressionMarkings.builder().accessExpression(null).build();
-        assertEquals("", markings.getColumnVisibilityString());
+        assertNull(markings.getColumnVisibilityString());
     }
 
     // -- create (JsonCreator) --
 
     @Test
     public void testCreateWithNull() {
-        AccessExpressionMarkings markings = AccessExpressionMarkings.create(null);
-        assertEquals("", markings.getColumnVisibilityString());
-        assertTrue(markings.isEmpty());
+        assertNull(AccessExpressionMarkings.create(null));
     }
 
     @Test
@@ -249,7 +246,7 @@ public class AccessExpressionMarkingsTest {
         Marshaller marshaller = ctx.createMarshaller();
         Unmarshaller unmarshaller = ctx.createUnmarshaller();
 
-        AccessExpressionMarkings original = AccessExpressionMarkings.create("");
+        AccessExpressionMarkings original = AccessExpressionMarkings.builder().build();
         JAXBElement<AccessExpressionMarkings> element = new JAXBElement<>(new QName("http://webservice.datawave.nsa/v1", "markings"),
                         AccessExpressionMarkings.class, original);
 
@@ -258,7 +255,7 @@ public class AccessExpressionMarkingsTest {
 
         JAXBElement<AccessExpressionMarkings> result = unmarshaller
                         .unmarshal(new javax.xml.transform.stream.StreamSource(new ByteArrayInputStream(out.toByteArray())), AccessExpressionMarkings.class);
-        assertEquals("", result.getValue().getColumnVisibilityString());
+        assertNull(result.getValue().getColumnVisibilityString());
         assertTrue(result.getValue().isEmpty());
     }
 
