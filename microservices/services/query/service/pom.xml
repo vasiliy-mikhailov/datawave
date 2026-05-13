@@ -8,7 +8,7 @@
         <relativePath>../../../microservice-service-parent/pom.xml</relativePath>
     </parent>
     <artifactId>query-service</artifactId>
-    <version>1.0.14-JFA-20260512-1</version>
+    <version>1.0.14-SNAPSHOT</version>
     <description>DATAWAVE Query Microservice</description>
     <url>https://github.com/NationalSecurityAgency/datawave-query-service</url>
     <scm>
@@ -24,17 +24,17 @@
         <version.commons-compress>1.26.0</version.commons-compress>
         <version.commons-io>2.18.0</version.commons-io>
         <version.commons-lang3>3.20.0</version.commons-lang3>
-        <version.datawave>7.39.0-JFA-20260512-1</version.datawave>
+        <version.datawave>7.39.0-SNAPSHOT</version.datawave>
         <version.datawave.audit-api>4.0.2</version.datawave.audit-api>
         <version.datawave.authorization-api>4.0.2</version.datawave.authorization-api>
         <version.datawave.hazelcast-common>4.0.4</version.datawave.hazelcast-common>
-        <version.datawave.query-api>1.0.2-JFA-20260512-1</version.datawave.query-api>
-        <version.datawave.query-metric-api>4.1.4-JFA-20260512-1</version.datawave.query-metric-api>
-        <version.datawave.starter>4.0.8-JFA-20260512-1</version.datawave.starter>
-        <version.datawave.starter-audit>4.0.6-JFA-20260512-1</version.datawave.starter-audit>
-        <version.datawave.starter-cached-results>1.0.13-JFA-20260512-1</version.datawave.starter-cached-results>
-        <version.datawave.starter-query>1.0.11-JFA-20260512-1</version.datawave.starter-query>
-        <version.datawave.starter-query-metric>3.0.6-JFA-20260512-1</version.datawave.starter-query-metric>
+        <version.datawave.query-api>1.0.2-SNAPSHOT</version.datawave.query-api>
+        <version.datawave.query-metric-api>4.1.4-SNAPSHOT</version.datawave.query-metric-api>
+        <version.datawave.starter>4.0.8-SNAPSHOT</version.datawave.starter>
+        <version.datawave.starter-audit>4.0.6-SNAPSHOT</version.datawave.starter-audit>
+        <version.datawave.starter-cached-results>1.0.13-SNAPSHOT</version.datawave.starter-cached-results>
+        <version.datawave.starter-query>1.0.11-SNAPSHOT</version.datawave.starter-query>
+        <version.datawave.starter-query-metric>3.0.6-SNAPSHOT</version.datawave.starter-query-metric>
         <version.guava>31.1-jre</version.guava>
         <version.hadoop>3.3.4</version.hadoop>
         <!-- version set in datawave-microservice-parent, but can be overridden here -->
