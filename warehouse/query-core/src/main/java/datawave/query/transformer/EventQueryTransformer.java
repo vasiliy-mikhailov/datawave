@@ -53,6 +53,10 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
         }
         EventBase event = this.responseObjectFactory.getEvent();
 
+        if (null == markingFunctions) {
+            markingFunctions = MarkingFunctions.Factory.createMarkingFunctions();
+        }
+
         Markings<?> markings;
         try {
             markings = this.markingFunctions.translateFromColumnVisibilityForAuths(new ColumnVisibility(key.getColumnVisibility()), this.auths);
@@ -91,10 +95,6 @@ public class EventQueryTransformer extends EventQueryTransformerSupport<Entry<Ke
         // Hold unique visibilities and merge them at the end
         // for the overall event visibility.
         Set<ColumnVisibility> visibilitiesToMerge = new HashSet<>();
-
-        if (null == markingFunctions) {
-            markingFunctions = MarkingFunctions.Factory.createMarkingFunctions();
-        }
 
         for (Entry<String,Collection<FieldValue>> e : eventFields.asMap().entrySet()) {
             origFieldName = e.getKey();
