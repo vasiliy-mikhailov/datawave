@@ -65,6 +65,7 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
         return accessExpression != null ? accessExpression.getExpression() : null;
     }
 
+    // required for JAXB unmarshalling
     public void setColumnVisibilityString(String ae) {
         this.accessExpression = ae != null ? ACCESS.newExpression(ae) : null;
     }
