@@ -37,7 +37,7 @@ public class DefaultField extends FieldBase<DefaultField> implements Serializabl
 
     private static final long serialVersionUID = -3982566563059126017L;
 
-    @XmlElement(name = "Markings")
+    @XmlElement(name = "Markings", type = AccessExpressionMarkings.class)
     private Markings<?> markings;
     @XmlAttribute(name = "columnVisibility")
     private String columnVisibility;

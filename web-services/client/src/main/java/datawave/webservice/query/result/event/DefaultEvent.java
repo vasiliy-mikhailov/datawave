@@ -30,7 +30,7 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
 
     private static final long serialVersionUID = 2390592143914560317L;
 
-    @XmlElement(name = "Markings")
+    @XmlElement(name = "Markings", type = AccessExpressionMarkings.class)
     private Markings<?> markings;
 
     @XmlElement(name = "Metadata")
@@ -54,7 +54,6 @@ public class DefaultEvent extends EventBase<DefaultEvent,DefaultField> implement
     }
 
     @Override
-    @XmlElement(name = "Markings", type = AccessExpressionMarkings.class)
     public Markings<?> getMarkings() {
         return this.markings;
     }
