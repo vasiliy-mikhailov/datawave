@@ -127,6 +127,9 @@ public class MetadataDescriptionsHelper<DESC extends DescriptionBase<DESC>> {
                 if (desc.getMarkings() != null) {
                     cv = desc.getMarkings().toColumnVisibility();
                 }
+                if (null == cv || cv.getExpression().length == 0) {
+                    throw new IllegalArgumentException("ColumnVisibility was null or empty, unable to create Accumulo mutation");
+                }
                 m.put(ColumnFamilyConstants.COLF_DESC, new Text(entry.getDatatype()), cv, new Value(desc.getDescription().getBytes(UTF_8)));
             }
             bw.addMutation(m);
@@ -162,6 +165,9 @@ public class MetadataDescriptionsHelper<DESC extends DescriptionBase<DESC>> {
             ColumnVisibility cv = null;
             if (desc.getMarkings() != null) {
                 cv = desc.getMarkings().toColumnVisibility();
+            }
+            if (null == cv || cv.getExpression().length == 0) {
+                throw new IllegalArgumentException("ColumnVisibility was null or empty, unable to create Accumulo mutation");
             }
             m.putDelete(ColumnFamilyConstants.COLF_DESC, new Text(entry.getDatatype()), cv);
             bw.addMutation(m);
