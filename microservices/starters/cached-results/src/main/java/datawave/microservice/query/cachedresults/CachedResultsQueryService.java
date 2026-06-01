@@ -21,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -111,7 +112,7 @@ public class CachedResultsQueryService {
     private final QueryLogicFactory queryLogicFactory;
     private final QueryStorageCache queryStorageCache;
     private final ResponseObjectFactory responseObjectFactory;
-    private final MarkingFunctions<?> markingFunctions;
+    private final MarkingFunctions markingFunctions;
     // Note: CachedResultsQueryParameters needs to be request scoped
     private final RequestScopeBeanSupplier<CachedResultsQueryParameters> scopedCachedResultsQueryParameters;
     private final String fieldDefinitions;
@@ -122,7 +123,7 @@ public class CachedResultsQueryService {
     public CachedResultsQueryService(CachedResultsQueryProperties cachedResultsQueryProperties, JdbcTemplate cachedResultsJdbcTemplate,
                     CachedResultsQueryCache cachedResultsQueryCache, QueryService queryService, AuditClient auditClient, SecurityMarking securityMarking,
                     QueryLogicFactory queryLogicFactory, QueryStorageCache queryStorageCache, ResponseObjectFactory responseObjectFactory,
-                    MarkingFunctions<?> markingFunctions, CachedResultsQueryParameters cachedResultsQueryParameters) {
+                    MarkingFunctions markingFunctions, CachedResultsQueryParameters cachedResultsQueryParameters) {
         this.cachedResultsQueryProperties = cachedResultsQueryProperties;
         this.cachedResultsJdbcTemplate = cachedResultsJdbcTemplate;
         this.cachedResultsQueryCache = cachedResultsQueryCache;
@@ -427,7 +428,7 @@ public class CachedResultsQueryService {
                         ps.setString(5, cacheableQueryRow.getEventId());
                         ps.setString(6, cacheableQueryRow.getRow());
                         ps.setString(7, cacheableQueryRow.getColFam());
-                        ps.setString(8, cacheableQueryRow.getMarkings().toString());
+                        ps.setString(8, MarkingFunctions.Encoding.toString(new TreeMap<>(cacheableQueryRow.getMarkings())));
 
                         // keep track of the populated columns
                         Set<Integer> populatedColumns = new HashSet<>();
@@ -768,7 +769,7 @@ public class CachedResultsQueryService {
 
         // if we haven't already, validate the markings
         SecurityMarking securityMarking = scopedSecurityMarking.get();
-        if (securityMarking.toAccessExpressionString() == null) {
+        if (securityMarking.toColumnVisibilityString() == null) {
             validateSecurityMarkings(parameters);
         }
 
@@ -816,7 +817,7 @@ public class CachedResultsQueryService {
         // These are parameters that aren't passed in by the user, but rather are computed from other sources.
         PrivateAuditConstants.stripPrivateParameters(parameters);
         parameters.add(PrivateAuditConstants.LOGIC_CLASS, queryLogicName);
-        parameters.set(PrivateAuditConstants.COLUMN_VISIBILITY, scopedSecurityMarking.get().toAccessExpressionString());
+        parameters.set(PrivateAuditConstants.COLUMN_VISIBILITY, scopedSecurityMarking.get().toColumnVisibilityString());
         parameters.add(PrivateAuditConstants.USER_DN, userDn);
     }
 
