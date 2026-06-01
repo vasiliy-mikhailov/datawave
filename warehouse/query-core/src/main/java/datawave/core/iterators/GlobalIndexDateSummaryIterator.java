@@ -263,7 +263,6 @@ public class GlobalIndexDateSummaryIterator implements SortedKeyValueIterator<Ke
                     ColumnVisibility cv = markingFunctions.combineVisibilities(columnVisibilities);
 
                     // Create a new Key compatible with the shardIndex key format
-                    assert cv != null;
                     Key k = new Key(this.fieldValue, this.fieldName, this.date + '\0' + datatype, new String(cv.getExpression()));
 
                     // Create a UID object with just the count for the Value

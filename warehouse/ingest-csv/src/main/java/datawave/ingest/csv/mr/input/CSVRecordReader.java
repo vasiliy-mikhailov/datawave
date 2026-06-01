@@ -174,7 +174,7 @@ public class CSVRecordReader extends CSVReaderBase implements EventFixer {
         // then accumulate the marking value into this.securityMarkings
         if (this.csvHelper.getSecurityMarkingFieldDomainMap().containsKey(fieldName)) {
             if (!StringUtils.isEmpty(fieldValue)) {
-                AccessExpression ae = AccessExpressionUtil.normalize(AccessExpressionMarkings.ACCESS.newExpression(fieldValue));
+                AccessExpression ae = AccessExpressionUtil.normalize(fieldValue);
                 AccessExpressionMarkings newMarking = AccessExpressionMarkings.builder().accessExpression(ae).build();
                 if (securityMarkings == null) {
                     securityMarkings = newMarking;

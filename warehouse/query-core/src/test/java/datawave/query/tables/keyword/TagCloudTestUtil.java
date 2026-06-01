@@ -1,7 +1,5 @@
 package datawave.query.tables.keyword;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +15,7 @@ import datawave.webservice.result.keyword.DefaultTagCloudEntry;
  */
 public class TagCloudTestUtil {
 
-    private static final Markings<?> ALL_MARKINGS = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("ALL")).build();
+    private static final Markings<?> ALL_MARKINGS = AccessExpressionMarkings.builder().columnVisibility("ALL").build();
 
     public static final String SOPRANO_SOURCE = "20130101_0/test/-1kfeoq.-80b5fs.r0262j";
     public static final String CAPONE_SOURCE = "20130101_0/test/-cvy0gj.tlf59s.-duxzua";

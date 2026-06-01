@@ -73,7 +73,7 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
     @JsonCreator
     public static AccessExpressionMarkings create(@JsonProperty(COLUMN_VISIBILITY_KEY) String cv) {
         if (cv != null && !cv.isEmpty()) {
-            return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(cv)).build();
+            return AccessExpressionMarkings.builder().columnVisibility(cv).build();
         }
         return null;
     }
@@ -104,6 +104,13 @@ public class AccessExpressionMarkings implements Markings<AccessExpression> {
             return null;
         }
         return create(cv);
+    }
+
+    public static class AccessExpressionMarkingsBuilder {
+        public AccessExpressionMarkingsBuilder columnVisibility(String cv) {
+            this.accessExpression = cv != null ? ACCESS.newExpression(cv) : null;
+            return this;
+        }
     }
 
     @XmlTransient

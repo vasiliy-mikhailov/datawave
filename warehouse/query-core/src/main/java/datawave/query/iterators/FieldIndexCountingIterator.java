@@ -597,7 +597,6 @@ public class FieldIndexCountingIterator extends WrappingIterator implements Sort
             return null;
         }
 
-        assert columnVisibility != null;
         return new Key(this.currentRow, new Text(this.currentFieldName), cq, new Text(columnVisibility.getExpression()), this.maxTimeStamp);
     }
 

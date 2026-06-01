@@ -1,7 +1,5 @@
 package datawave.microservice.dictionary;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -171,7 +169,7 @@ public class DataDictionaryControllerLogic<DESC extends DescriptionBase<DESC>,DI
     public VoidResponse setDescriptionPost(String fieldName, String datatype, String description, String modelName, String modelTable, String columnVisibility,
                     DatawaveUserDetails currentUser) throws Exception {
         DESC desc = this.responseObjectFactory.getDescription();
-        Markings<?> markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(columnVisibility)).build();
+        Markings<?> markings = AccessExpressionMarkings.builder().columnVisibility(columnVisibility).build();
         desc.setMarkings(markings);
         desc.setDescription(description);
 
@@ -284,7 +282,7 @@ public class DataDictionaryControllerLogic<DESC extends DescriptionBase<DESC>,DI
      */
     public VoidResponse deleteDescription(String fieldName, String datatype, String modelName, String modelTable, String columnVisibility,
                     DatawaveUserDetails currentUser) throws Exception {
-        Markings<?> markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(columnVisibility)).build();
+        Markings<?> markings = AccessExpressionMarkings.builder().columnVisibility(columnVisibility).build();
         DESC desc = this.responseObjectFactory.getDescription();
         desc.setDescription("");
         desc.setMarkings(markings);

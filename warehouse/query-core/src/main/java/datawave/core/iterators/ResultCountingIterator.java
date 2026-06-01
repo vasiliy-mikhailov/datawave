@@ -214,9 +214,8 @@ public class ResultCountingIterator extends WrappingIterator {
         try {
             columnVisibility = markingFunctions.combineVisibilities(columnVisibilities);
         } catch (MarkingFunctions.Exception e) {
-            String message = "Could not create combined ColumnVisibility";
-            log.error(message, e);
-            throw new RuntimeException(message, e);
+            log.error("Could not create combined columnVisibility for the count", e);
+            return null;
         }
 
         ResultCountTuple result = new ResultCountTuple(this.count, columnVisibility);

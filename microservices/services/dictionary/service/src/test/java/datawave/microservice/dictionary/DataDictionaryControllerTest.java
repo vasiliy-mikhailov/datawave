@@ -2,7 +2,6 @@ package datawave.microservice.dictionary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.AbstractMap;
 import java.util.Map;
 
 import org.apache.accumulo.core.client.AccumuloClient;
@@ -129,9 +128,8 @@ public class DataDictionaryControllerTest extends ControllerIT {
         // @formatter:on
 
         Multimap<Map.Entry<String,String>,DefaultDescription> descriptions = HashMultimap.create();
-        descriptions.put(new AbstractMap.SimpleEntry<>("fooField", "fooType"), new DefaultDescription("my foo field", AccessExpressionMarkings.create("USER")));
-        descriptions.put(new AbstractMap.SimpleEntry<>("barField", "barType"),
-                        new DefaultDescription("my bar field", AccessExpressionMarkings.create("ADMIN")));
+        descriptions.put(Map.entry("fooField", "fooType"), new DefaultDescription("my foo field", AccessExpressionMarkings.create("USER")));
+        descriptions.put(Map.entry("barField", "barType"), new DefaultDescription("my bar field", AccessExpressionMarkings.create("ADMIN")));
         DefaultFields postBody = new DefaultFields(descriptions);
         MultiValueMap<String,String> additionalHeaders = new LinkedMultiValueMap<>();
         additionalHeaders.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);

@@ -867,17 +867,21 @@ public class MutableMetadataHandler extends ModificationServiceConfiguration {
 
                 if (null != oldColumnVisibility) {
                     // need to compare the normalized values for equivalence. It's possible for the visibility to be in a different order
-                    String oldColViz = AccessExpressionUtil.normalize(AccessExpressionUtil.toAccessExpression(oldColumnVisibility)).getExpression();
-                    String thisVis = AccessExpressionUtil.normalize(AccessExpressionUtil.toAccessExpression(thisViz)).getExpression();
+                    String oldColViz = AccessExpressionUtil.normalize(oldColumnVisibility).getExpression();
+                    String thisVis = AccessExpressionUtil.normalize(thisViz).getExpression();
                     if (!oldColViz.equals(thisVis)) {
-                        log.trace("Skipping key that does not match with column visibility: {}", e.getKey());
+                        if (log.isTraceEnabled()) {
+                            log.trace("Skipping key that does not match with column visibility: {}", e.getKey());
+                        }
                         continue;
                     }
                 } else {
                     try {
                         Markings<?> markings = markingFunctions.translateFromColumnVisibilityForAuths(e.getKey().getColumnVisibilityParsed(), userAuths);
                         if (null != oldFieldMarkings && !oldFieldMarkings.equals(markings)) {
-                            log.trace("Skipping key that does not match with markings: {}", e.getKey());
+                            if (log.isTraceEnabled()) {
+                                log.trace("Skipping key that does not match with markings: {}", e.getKey());
+                            }
                             continue;
                         }
                     } catch (MarkingFunctions.Exception ex) {

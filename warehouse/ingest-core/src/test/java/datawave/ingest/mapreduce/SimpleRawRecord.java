@@ -1,7 +1,5 @@
 package datawave.ingest.mapreduce;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -272,7 +270,7 @@ public class SimpleRawRecord implements RawRecordContainer, Writable {
     public void readFields(DataInput dataInput) throws IOException {
         String expr = dataInput.readUTF();
         if (!expr.isEmpty()) {
-            securityMarkings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
+            securityMarkings = AccessExpressionMarkings.builder().columnVisibility(expr).build();
         } else {
             securityMarkings = null;
         }

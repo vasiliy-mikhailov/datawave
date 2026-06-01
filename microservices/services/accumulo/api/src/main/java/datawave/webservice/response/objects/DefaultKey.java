@@ -112,7 +112,7 @@ public class DefaultKey extends KeyBase {
     public void setColumnVisibility(String colVis) {
         this.columnVisibility = (colVis == null) ? new TypedValue("") : new TypedValue(colVis);
         String expr = this.columnVisibility.getValue().toString();
-        this.markings = AccessExpressionMarkings.builder().accessExpression(AccessExpressionMarkings.ACCESS.newExpression(expr)).build();
+        this.markings = AccessExpressionMarkings.builder().columnVisibility(expr).build();
     }
 
     public void setTimestamp(long timestamp) {

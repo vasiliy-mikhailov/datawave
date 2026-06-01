@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
@@ -605,9 +606,7 @@ public class GroupingTest extends AbstractQueryTest {
         for (QueryResult result : queryResults) {
             // noinspection rawtypes
             for (EventBase event : result.response.getEvents()) {
-                Markings<?> eventMarkings = event.getMarkings();
-                Object eventMarkingsValue = eventMarkings != null ? eventMarkings.getMarkings() : null;
-                String eventCV = eventMarkingsValue != null ? eventMarkingsValue.toString() : null;
+                String eventCV = Optional.ofNullable(event.getMarkings()).map(Markings::getMarkings).map(Object::toString).orElse(null);
                 assertThat(eventCV).describedAs("Assert event cv for teardown: %s, interrupt: %s", result.teardown, result.interrupt).isEqualTo(REDUCED_COLVIS);
                 // noinspection unchecked
                 for (FieldBase<?> field : (List<FieldBase<?>>) event.getFields()) {

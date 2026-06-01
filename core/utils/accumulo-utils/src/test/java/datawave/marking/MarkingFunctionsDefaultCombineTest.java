@@ -1,6 +1,5 @@
 package datawave.marking;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -18,31 +17,31 @@ public class MarkingFunctionsDefaultCombineTest {
     public void testCombineAnds() throws MarkingFunctions.Exception {
         MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
 
-        AccessExpressionMarkings oneAnna = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B")).build();
-        AccessExpressionMarkings twoAnna = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&C")).build();
+        AccessExpressionMarkings oneAnna = AccessExpressionMarkings.builder().columnVisibility("A&B").build();
+        AccessExpressionMarkings twoAnna = AccessExpressionMarkings.builder().columnVisibility("A&C").build();
 
         AccessExpressionMarkings combined = markingFunctions.combine(List.of(oneAnna, twoAnna));
-        assertEquals(AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B&C")).build(), combined);
+        assertEquals(AccessExpressionMarkings.builder().columnVisibility("A&B&C").build(), combined);
     }
 
     @Test
     public void testCombineOrs() throws MarkingFunctions.Exception {
         MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
 
-        AccessExpressionMarkings oneOr = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A|B")).build();
-        AccessExpressionMarkings twoOr = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A|C")).build();
+        AccessExpressionMarkings oneOr = AccessExpressionMarkings.builder().columnVisibility("A|B").build();
+        AccessExpressionMarkings twoOr = AccessExpressionMarkings.builder().columnVisibility("A|C").build();
 
         AccessExpressionMarkings combined = markingFunctions.combine(List.of(oneOr, twoOr));
-        assertEquals(AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("(A|B)&(A|C)")).build(), combined);
+        assertEquals(AccessExpressionMarkings.builder().columnVisibility("(A|B)&(A|C)").build(), combined);
     }
 
     @Test
     public void testCombineMapsOfAnds() throws MarkingFunctions.Exception {
         MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
 
-        AccessExpressionMarkings cv1 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B")).build();
-        AccessExpressionMarkings cv2 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&C")).build();
-        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B&C")).build();
+        AccessExpressionMarkings cv1 = AccessExpressionMarkings.builder().columnVisibility("A&B").build();
+        AccessExpressionMarkings cv2 = AccessExpressionMarkings.builder().columnVisibility("A&C").build();
+        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().columnVisibility("A&B&C").build();
 
         assertEquals(expected, markingFunctions.combine(List.of(cv1, cv2)));
     }
@@ -51,9 +50,9 @@ public class MarkingFunctionsDefaultCombineTest {
     public void testCombineMapsOfOrs() throws MarkingFunctions.Exception {
         MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
 
-        AccessExpressionMarkings cv1 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A|B")).build();
-        AccessExpressionMarkings cv2 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A|C")).build();
-        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("(A|B)&(A|C)")).build();
+        AccessExpressionMarkings cv1 = AccessExpressionMarkings.builder().columnVisibility("A|B").build();
+        AccessExpressionMarkings cv2 = AccessExpressionMarkings.builder().columnVisibility("A|C").build();
+        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().columnVisibility("(A|B)&(A|C)").build();
 
         assertEquals(expected, markingFunctions.combine(List.of(cv1, cv2)));
     }
@@ -62,9 +61,9 @@ public class MarkingFunctionsDefaultCombineTest {
     public void testCombineSkipsNullMarkings() throws MarkingFunctions.Exception {
         MarkingFunctions<AccessExpressionMarkings> markingFunctions = new MarkingFunctions.Default();
 
-        AccessExpressionMarkings aem1 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B")).build();
-        AccessExpressionMarkings aem2 = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&C")).build();
-        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B&C")).build();
+        AccessExpressionMarkings aem1 = AccessExpressionMarkings.builder().columnVisibility("A&B").build();
+        AccessExpressionMarkings aem2 = AccessExpressionMarkings.builder().columnVisibility("A&C").build();
+        AccessExpressionMarkings expected = AccessExpressionMarkings.builder().columnVisibility("A&B&C").build();
 
         Collection<Markings<?>> markings = new ArrayList<>(Arrays.asList(aem1, null, aem2, null));
         assertEquals(expected, markingFunctions.combine(markings));

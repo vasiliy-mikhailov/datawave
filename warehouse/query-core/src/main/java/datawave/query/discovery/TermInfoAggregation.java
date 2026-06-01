@@ -75,8 +75,7 @@ public class TermInfoAggregation implements Function<Collection<TermInfo>,Discov
                 chosenCount = showReferenceCountInsteadOfTermCount ? referenceCount : termCount;
 
                 try {
-                    markingFunctions.translateFromColumnVisibility(ti.vis); // just to test
-                    // parsing
+                    markingFunctions.translateFromColumnVisibility(ti.vis); // just to test parsing
                     columnVisibilities.add(ti.vis);
 
                     // Keep track of counts for individual vis
@@ -123,9 +122,7 @@ public class TermInfoAggregation implements Function<Collection<TermInfo>,Discov
                     countsByVis.put(new Text(entry.getKey()), new VLongWritable(entry.getValue()));
                 }
 
-                assert columnVisibility != null;
-                return new DiscoveredThing(term, field, type, date,
-                                AccessExpressionUtil.normalize(AccessExpressionUtil.toAccessExpression(columnVisibility)).getExpression(), count, countsByVis);
+                return new DiscoveredThing(term, field, type, date, AccessExpressionUtil.normalize(columnVisibility).getExpression(), count, countsByVis);
             }
         }
     }

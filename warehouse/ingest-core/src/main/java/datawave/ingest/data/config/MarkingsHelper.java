@@ -1,7 +1,5 @@
 package datawave.ingest.data.config;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -70,13 +68,13 @@ public interface MarkingsHelper {
         private void initDefaultMarkings() {
             String marking = conf.get(dataType.typeName() + DEFAULT_MARKING);
             if (null != marking) {
-                defaultMarkings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(marking)).build();
+                defaultMarkings = AccessExpressionMarkings.builder().columnVisibility(marking).build();
             }
             for (Entry<String,String> property : conf) {
                 if (property.getKey().startsWith(dataType.typeName()) && property.getKey().endsWith(FIELD_MARKING)) {
                     String fieldName = null;
                     if (null != (fieldName = BaseIngestHelper.getFieldName(dataType, property.getKey(), FIELD_MARKING))) {
-                        Markings<?> fieldMarking = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(property.getValue())).build();
+                        Markings<?> fieldMarking = AccessExpressionMarkings.builder().columnVisibility(property.getValue()).build();
                         fieldMarkingMap.put(fieldName, fieldMarking);
                     }
                 }

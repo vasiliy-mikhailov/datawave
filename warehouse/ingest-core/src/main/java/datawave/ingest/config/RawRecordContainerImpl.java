@@ -1,7 +1,5 @@
 package datawave.ingest.config;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -117,7 +115,7 @@ public class RawRecordContainerImpl implements Writable, Configurable, RawRecord
     protected void syncFieldsToSecurityMarkings() {
         if (visibility != null) {
             String expr = new String(visibility.getExpression());
-            securityMarkings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(expr)).build();
+            securityMarkings = AccessExpressionMarkings.builder().columnVisibility(expr).build();
         } else {
             securityMarkings = null;
         }

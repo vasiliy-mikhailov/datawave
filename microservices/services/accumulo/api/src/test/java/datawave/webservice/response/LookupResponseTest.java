@@ -1,6 +1,5 @@
 package datawave.webservice.response;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,7 +38,7 @@ public class LookupResponseTest {
         lookupResponse = new LookupResponse();
         List<Entry> entryList = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            AccessExpressionMarkings markings = AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression("A&B&C" + i)).build();
+            AccessExpressionMarkings markings = AccessExpressionMarkings.builder().columnVisibility("A&B&C" + i).build();
             KeyBase responseKey = new DefaultKey();
             responseKey.setRow("row" + i);
             responseKey.setColFam("cf" + i);

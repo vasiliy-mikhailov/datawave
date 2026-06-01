@@ -6,18 +6,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBElement;
+import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.namespace.QName;
+import javax.xml.transform.stream.StreamSource;
 
 import org.apache.accumulo.access.AccessExpression;
+import org.apache.accumulo.access.InvalidAccessExpressionException;
 import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.hadoop.io.Text;
 import org.junit.jupiter.api.Test;
@@ -97,6 +102,26 @@ public class AccessExpressionMarkingsTest {
     public void testCreateWithExpression() {
         AccessExpressionMarkings markings = AccessExpressionMarkings.create("A&B&C");
         assertEquals("A&B&C", markings.getColumnVisibilityString());
+    }
+
+    @Test
+    public void testCreateIllegalOperator1() {
+        assertThrows(InvalidAccessExpressionException.class, () -> AccessExpressionMarkings.create("A&&B&C"));
+    }
+
+    @Test
+    public void testCreateIllegalOperator2() {
+        assertThrows(InvalidAccessExpressionException.class, () -> AccessExpressionMarkings.create("A||B&C"));
+    }
+
+    @Test
+    public void testCreateMalformed1() {
+        assertThrows(InvalidAccessExpressionException.class, () -> AccessExpressionMarkings.create("(A&B&C))"));
+    }
+
+    @Test
+    public void testCreateMalformed2() {
+        assertThrows(InvalidAccessExpressionException.class, () -> AccessExpressionMarkings.create("(A&B,C))"));
     }
 
     // -- createMarkings(ColumnVisibility) --
@@ -193,89 +218,42 @@ public class AccessExpressionMarkingsTest {
 
     @Test
     public void testJaxbMarshal() throws Exception {
-        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
-        Marshaller marshaller = ctx.createMarshaller();
-
         AccessExpressionMarkings original = AccessExpressionMarkings.create("A&B");
-        JAXBElement<AccessExpressionMarkings> element = new JAXBElement<>(new QName("http://webservice.datawave.nsa/v1", "markings"),
-                        AccessExpressionMarkings.class, original);
-
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        marshaller.marshal(element, out);
-        String xml = out.toString();
-
+        String xml = makeJaxbMarshall(original);
         assertTrue(xml.contains("<columnVisibility>A&amp;B</columnVisibility>"), "XML should contain the columnVisibility element: " + xml);
     }
 
     @Test
     public void testJaxbUnmarshal() throws Exception {
-        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
-        Unmarshaller unmarshaller = ctx.createUnmarshaller();
-
-        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
-                        + "<markings xmlns=\"http://webservice.datawave.nsa/v1\"><columnVisibility>X|Y</columnVisibility></markings>";
-        JAXBElement<AccessExpressionMarkings> element = unmarshaller
-                        .unmarshal(new javax.xml.transform.stream.StreamSource(new ByteArrayInputStream(xml.getBytes())), AccessExpressionMarkings.class);
-        AccessExpressionMarkings markings = element.getValue();
-
+        String expression = "X|Y";
+        AccessExpressionMarkings markings = makeJaxbUnmarshall(expression);
         assertEquals("X|Y", markings.getColumnVisibilityString());
         assertFalse(markings.isEmpty());
     }
 
     @Test
     public void testJaxbRoundTrip() throws Exception {
-        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
-        Marshaller marshaller = ctx.createMarshaller();
-        Unmarshaller unmarshaller = ctx.createUnmarshaller();
-
         AccessExpressionMarkings original = AccessExpressionMarkings.create("(A&B)|C");
-        JAXBElement<AccessExpressionMarkings> element = new JAXBElement<>(new QName("http://webservice.datawave.nsa/v1", "markings"),
-                        AccessExpressionMarkings.class, original);
-
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        marshaller.marshal(element, out);
-
-        JAXBElement<AccessExpressionMarkings> result = unmarshaller
-                        .unmarshal(new javax.xml.transform.stream.StreamSource(new ByteArrayInputStream(out.toByteArray())), AccessExpressionMarkings.class);
-        assertEquals(original.getColumnVisibilityString(), result.getValue().getColumnVisibilityString());
+        AccessExpressionMarkings result = makeJaxbRoundTrip(original);
+        assertEquals(original.getColumnVisibilityString(), result.getColumnVisibilityString());
     }
 
     @Test
     public void testJaxbRoundTripEmpty() throws Exception {
-        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
-        Marshaller marshaller = ctx.createMarshaller();
-        Unmarshaller unmarshaller = ctx.createUnmarshaller();
-
         AccessExpressionMarkings original = AccessExpressionMarkings.builder().build();
-        JAXBElement<AccessExpressionMarkings> element = new JAXBElement<>(new QName("http://webservice.datawave.nsa/v1", "markings"),
-                        AccessExpressionMarkings.class, original);
+        AccessExpressionMarkings result = makeJaxbRoundTrip(original);
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        marshaller.marshal(element, out);
-
-        JAXBElement<AccessExpressionMarkings> result = unmarshaller
-                        .unmarshal(new javax.xml.transform.stream.StreamSource(new ByteArrayInputStream(out.toByteArray())), AccessExpressionMarkings.class);
-        assertNull(result.getValue().getColumnVisibilityString());
-        assertTrue(result.getValue().isEmpty());
+        assertNull(result.getColumnVisibilityString());
+        assertTrue(result.isEmpty());
     }
 
     @Test
     public void testJaxbRoundTripComplexExpression() throws Exception {
-        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
-        Marshaller marshaller = ctx.createMarshaller();
-        Unmarshaller unmarshaller = ctx.createUnmarshaller();
-
         AccessExpressionMarkings original = AccessExpressionMarkings.create("(A&B)|(C&D&E)");
-        JAXBElement<AccessExpressionMarkings> element = new JAXBElement<>(new QName("http://webservice.datawave.nsa/v1", "markings"),
-                        AccessExpressionMarkings.class, original);
+        AccessExpressionMarkings result = makeJaxbRoundTrip(original);
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        marshaller.marshal(element, out);
-
-        JAXBElement<AccessExpressionMarkings> result = unmarshaller
-                        .unmarshal(new javax.xml.transform.stream.StreamSource(new ByteArrayInputStream(out.toByteArray())), AccessExpressionMarkings.class);
-        assertEquals("(A&B)|(C&D&E)", result.getValue().getColumnVisibilityString());
-        assertFalse(result.getValue().isEmpty());
+        assertEquals("(A&B)|(C&D&E)", result.getColumnVisibilityString());
+        assertFalse(result.isEmpty());
     }
     // -- Protostuff Schema metadata --
 
@@ -333,40 +311,75 @@ public class AccessExpressionMarkingsTest {
     @Test
     public void testProtostuffRoundTrip() {
         AccessExpressionMarkings original = AccessExpressionMarkings.create("(A&B)|C");
-
-        LinkedBuffer buffer = LinkedBuffer.allocate();
-        byte[] bytes = ProtostuffIOUtil.toByteArray(original, SCHEMA, buffer);
-
-        AccessExpressionMarkings deserialized = SCHEMA.newMessage();
-        ProtostuffIOUtil.mergeFrom(bytes, deserialized, SCHEMA);
-
+        AccessExpressionMarkings deserialized = makeProtostuffRoundTrip(original);
         assertEquals(original.getColumnVisibilityString(), deserialized.getColumnVisibilityString());
     }
 
     @Test
     public void testProtostuffRoundTripEmpty() {
-        AccessExpressionMarkings original = AccessExpressionMarkings.builder().accessExpression(null).build();
-
-        LinkedBuffer buffer = LinkedBuffer.allocate();
-        byte[] bytes = ProtostuffIOUtil.toByteArray(original, SCHEMA, buffer);
-
-        AccessExpressionMarkings deserialized = SCHEMA.newMessage();
-        ProtostuffIOUtil.mergeFrom(bytes, deserialized, SCHEMA);
-
+        AccessExpressionMarkings original = AccessExpressionMarkings.builder().build();
+        AccessExpressionMarkings deserialized = makeProtostuffRoundTrip(original);
         assertTrue(deserialized.isEmpty());
     }
 
     @Test
     public void testProtostuffRoundTripComplexExpression() {
         AccessExpressionMarkings original = AccessExpressionMarkings.create("(A&B)|(C&D&E)");
+        AccessExpressionMarkings deserialized = makeProtostuffRoundTrip(original);
+        assertEquals("(A&B)|(C&D&E)", deserialized.getColumnVisibilityString());
+        assertFalse(deserialized.isEmpty());
+    }
 
+    private static String makeJaxbMarshall(AccessExpressionMarkings original) throws JAXBException {
+        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
+        ByteArrayOutputStream out = marshal(original, ctx);
+        return out.toString();
+    }
+
+    private static AccessExpressionMarkings makeJaxbUnmarshall(String expression) throws JAXBException, IOException {
+        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
+
+        String xml = String.format(
+                        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+                                        + "<markings xmlns=\"http://webservice.datawave.nsa/v1\"><columnVisibility>%s</columnVisibility></markings>",
+                        expression);
+
+        JAXBElement<AccessExpressionMarkings> element;
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            out.write(xml.getBytes());
+            element = unmarshal(out, ctx);
+        }
+        return element.getValue();
+    }
+
+    private static AccessExpressionMarkings makeJaxbRoundTrip(AccessExpressionMarkings original) throws JAXBException {
+        JAXBContext ctx = JAXBContext.newInstance(AccessExpressionMarkings.class);
+        ByteArrayOutputStream out = marshal(original, ctx);
+        JAXBElement<AccessExpressionMarkings> result = unmarshal(out, ctx);
+        return result.getValue();
+    }
+
+    private static ByteArrayOutputStream marshal(AccessExpressionMarkings original, JAXBContext ctx) throws JAXBException {
+        Marshaller marshaller = ctx.createMarshaller();
+        JAXBElement<AccessExpressionMarkings> element = new JAXBElement<>(new QName("http://webservice.datawave.nsa/v1", "markings"),
+                        AccessExpressionMarkings.class, original);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        marshaller.marshal(element, out);
+        return out;
+    }
+
+    private static JAXBElement<AccessExpressionMarkings> unmarshal(ByteArrayOutputStream out, JAXBContext ctx) throws JAXBException {
+        Unmarshaller unmarshaller = ctx.createUnmarshaller();
+        return unmarshaller.unmarshal(new StreamSource(new ByteArrayInputStream(out.toByteArray())), AccessExpressionMarkings.class);
+    }
+
+    private static AccessExpressionMarkings makeProtostuffRoundTrip(AccessExpressionMarkings original) {
         LinkedBuffer buffer = LinkedBuffer.allocate();
         byte[] bytes = ProtostuffIOUtil.toByteArray(original, SCHEMA, buffer);
 
         AccessExpressionMarkings deserialized = SCHEMA.newMessage();
         ProtostuffIOUtil.mergeFrom(bytes, deserialized, SCHEMA);
-
-        assertEquals("(A&B)|(C&D&E)", deserialized.getColumnVisibilityString());
-        assertFalse(deserialized.isEmpty());
+        return deserialized;
     }
+
 }

@@ -301,7 +301,6 @@ public class ValueToAttributes implements Function<Entry<Key,String>,Iterable<En
             return null;
         }
 
-        assert columnVisibility != null;
         metadata = new Key(metadata.getRow(), metadata.getColumnFamily(), new Text(), columnVisibility, timestamp);
         if (dataList.size() == 1) {
             return this.attrFactory.create(compositeName, dataList.get(0), metadata, toKeep, true);

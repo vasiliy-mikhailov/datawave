@@ -152,6 +152,27 @@ public class AccessExpressionUtilTest {
         assertEquals("ALPHA", normalized.getExpression());
     }
 
+    @Test
+    public void testNormalizeComplex1() {
+        AccessExpression ae = ACCESS.newExpression("(A&A)|(B&B)|(A&A&A)");
+        AccessExpression normalized = AccessExpressionUtil.normalize(ae);
+        assertEquals("A|B", normalized.getExpression());
+    }
+
+    @Test
+    public void testNormalizeComplex2() {
+        AccessExpression ae = ACCESS.newExpression("(Y|B|Y)&(Z|A|Z)");
+        AccessExpression normalized = AccessExpressionUtil.normalize(ae);
+        assertEquals("(A|Z)&(B|Y)", normalized.getExpression());
+    }
+
+    @Test
+    public void testNormalizeAlreadyOptimal() {
+        AccessExpression ae = ACCESS.newExpression("(A|B|C)&(B|C|D)");
+        AccessExpression normalized = AccessExpressionUtil.normalize(ae);
+        assertEquals("(A|B|C)&(B|C|D)", normalized.getExpression());
+    }
+
     // -- emptyExpression / getAccess --
 
     @Test

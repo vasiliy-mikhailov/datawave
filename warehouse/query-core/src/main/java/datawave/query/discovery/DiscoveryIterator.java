@@ -170,7 +170,7 @@ public class DiscoveryIterator implements SortedKeyValueIterator<Key,Value> {
 
                     MapWritable countsByVis = new MapWritable();
                     visibilityToCounts.forEach((key, value) -> countsByVis.put(new Text(key), new LongWritable(value)));
-                    String normalizedVis = AccessExpressionUtil.normalize(AccessExpressionUtil.toAccessExpression(visibility)).getExpression();
+                    String normalizedVis = AccessExpressionUtil.normalize(visibility).getExpression();
                     return new DiscoveredThing(term, first.getField(), first.getDatatype(), date, normalizedVis, count, countsByVis);
                 } catch (Exception e) {
                     if (log.isTraceEnabled()) {

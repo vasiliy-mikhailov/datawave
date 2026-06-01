@@ -118,32 +118,38 @@ public interface MarkingFunctions<T extends Markings<?>> {
             // @formatter:on
 
             // normalize the Parsed Expression and then return a copy without the parse tree
-            return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(AccessExpressionUtil.normalize(expression).expression)).build();
+            return AccessExpressionMarkings.builder().columnVisibility(AccessExpressionUtil.normalize(expression).expression).build();
         }
 
         @Override
         public AccessExpressionMarkings combine(Markings<?> markings1, Markings<?> markings2) {
-            if (markings2 != null) {
-                if (markings1 == null) {
-                    markings1 = markings2;
-                } else {
-                    if (markings1 instanceof AccessExpressionMarkings && markings2 instanceof AccessExpressionMarkings) {
-                        AccessExpressionMarkings aem1 = (AccessExpressionMarkings) markings1;
-                        AccessExpressionMarkings aem2 = (AccessExpressionMarkings) markings2;
-                        return combine(List.of(aem1, aem2));
-                    } else {
-                        throw new RuntimeException(
-                                        String.format("Unknown markings class %s or %s", markings1.getClass().getName(), markings2.getClass().getName()));
-                    }
-                }
+
+            if (markings1 == null && markings2 == null) {
+                return null;
             }
-            return markings1 == null ? null : (AccessExpressionMarkings) markings1;
+
+            if (markings2 == null) {
+                return (AccessExpressionMarkings) markings1;
+            }
+
+            if (markings1 == null) {
+                return (AccessExpressionMarkings) markings2;
+            }
+
+            if (markings1 instanceof AccessExpressionMarkings && markings2 instanceof AccessExpressionMarkings) {
+                AccessExpressionMarkings aem1 = (AccessExpressionMarkings) markings1;
+                AccessExpressionMarkings aem2 = (AccessExpressionMarkings) markings2;
+                return combine(List.of(aem1, aem2));
+            }
+
+            throw new RuntimeException(String.format("Unknown markings class %s or %s", markings1.getClass().getName(), markings2.getClass().getName()));
+
         }
 
         @Override
         public Markings<?> translateFromColumnVisibility(ColumnVisibility expression) {
-            AccessExpression accessExpression = ACCESS.newExpression(new String(expression.getExpression(), StandardCharsets.UTF_8));
-            return AccessExpressionMarkings.builder().accessExpression(AccessExpressionUtil.normalize(accessExpression)).build();
+            String cv = new String(expression.getExpression(), StandardCharsets.UTF_8);
+            return AccessExpressionMarkings.builder().accessExpression(AccessExpressionUtil.normalize(cv)).build();
         }
 
         @Override

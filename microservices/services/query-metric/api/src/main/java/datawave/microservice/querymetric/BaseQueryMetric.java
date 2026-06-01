@@ -1,7 +1,5 @@
 package datawave.microservice.querymetric;
 
-import static datawave.marking.AccessExpressionMarkings.ACCESS;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serializable;
@@ -1181,7 +1179,7 @@ public abstract class BaseQueryMetric implements HasMarkings, Serializable {
     @Override
     public Markings<?> getMarkings() {
         if (this.columnVisibility != null) {
-            return AccessExpressionMarkings.builder().accessExpression(ACCESS.newExpression(this.columnVisibility)).build();
+            return AccessExpressionMarkings.builder().columnVisibility(this.columnVisibility).build();
         }
         return null;
     }

@@ -98,11 +98,38 @@ public final class AccessExpressionUtil {
      * @return a normalized {@link AccessExpression}
      */
     public static AccessExpression normalize(AccessExpression expression) {
-        String expr = expression.getExpression();
-        if (expr.isEmpty()) {
-            return expression;
+        if (null == expression) {
+            return null;
         }
-        ParsedAccessExpression parsed = ACCESS.newParsedExpression(expr);
+        return normalize(expression.getExpression());
+    }
+
+    /**
+     * Normalize a ColumnVisibility by deduplicating and sorting terms. This is the replacement for the old {@code ColumnVisibility.flatten()} behavior.
+     *
+     * @param cv
+     *            the column visibility to normalize
+     * @return a normalized {@link AccessExpression}
+     */
+    public static AccessExpression normalize(ColumnVisibility cv) {
+        if (null == cv) {
+            return null;
+        }
+        return normalize(new String(cv.getExpression(), UTF_8));
+    }
+
+    /**
+     * Normalize a ColumnVisibility String by deduplicating and sorting terms. This is the replacement for the old {@code ColumnVisibility.flatten()} behavior.
+     *
+     * @param cv
+     *            the column visibility to normalize
+     * @return a normalized {@link AccessExpression}
+     */
+    public static AccessExpression normalize(String cv) {
+        if (null == cv) {
+            return null;
+        }
+        ParsedAccessExpression parsed = ACCESS.newParsedExpression(cv);
         return ACCESS.newExpression(normalize(parsed).expression);
     }
 

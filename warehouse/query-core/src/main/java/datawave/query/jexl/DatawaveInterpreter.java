@@ -480,7 +480,6 @@ public class DatawaveInterpreter extends Interpreter {
             return;
         }
 
-        assert columnVisibility != null;
         source.setColumnVisibility(columnVisibility);
 
         // create an Attributes<?> backed ValueTuple

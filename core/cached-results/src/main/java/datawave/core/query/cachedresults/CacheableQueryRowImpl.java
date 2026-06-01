@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-import org.apache.accumulo.core.security.ColumnVisibility;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,52 +49,29 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
 
     public void addColumn(String columnName, TypedValue columnTypedValue, Markings<?> markings, String columnVisibility, Long timestamp) {
 
-        columnName = columnName.replaceAll(" ", "_");
+        final String cleanColumnName = columnName.replace(' ', '_');
 
-        if (null == this.markings) {
-            this.markings = markings;
-        } else {
-            // if new markings are the same as the old markings, skip all of this
-            // they are the same and the markings value has already been validated
-            if (!this.markings.equals(markings)) {
-                // incoming markings are null so skip remaining logic
-                if (null != markings) {
-                    // we have existing markings, but they aren't valid so we update if the new ones are valid
-                    if (this.markings.isEmpty() && !markings.isEmpty()) {
-                        this.markings = markings;
-                    } else {
-                        // otherwise combine
-                        try {
-                            Set<ColumnVisibility> columnVisibilities = Sets.newHashSet();
-                            columnVisibilities.add(this.markings.toColumnVisibility());
-                            columnVisibilities.add(markings.toColumnVisibility());
-                            ColumnVisibility combinedVisibility = markingFunctions.combineVisibilities(columnVisibilities);
-
-                            // use combined marking as new markings
-                            this.markings = markingFunctions.translateFromColumnVisibility(combinedVisibility);
-                        } catch (MarkingFunctions.Exception e) {
-                            LOGGER.error("Invalid markings {} skipping column {} = {}", markings, columnName, columnTypedValue, e);
-                            return;
-                        }
-                    }
-                }
-            }
+        try {
+            this.markings = markingFunctions.combine(this.markings, markings);
+        } catch (MarkingFunctions.Exception e) {
+            LOGGER.error("Invalid markings {} skipping column {} = {}", markings, cleanColumnName, columnTypedValue, e);
+            return;
         }
 
-        Long currTimestamp = columnTimestampMap.get(columnName);
+        Long currTimestamp = columnTimestampMap.get(cleanColumnName);
         if (currTimestamp == null || timestamp > currTimestamp) {
-            columnTimestampMap.put(columnName, timestamp);
+            columnTimestampMap.put(cleanColumnName, timestamp);
         }
 
         Type<?> datawaveType = null;
         String typedColumnName = "";
         if (columnTypedValue.getValue() instanceof Type<?>) {
             datawaveType = (Type<?>) columnTypedValue.getValue();
-            typedColumnName = columnTypedValue.getType().replaceAll(":", "_").toUpperCase();
-            typedColumnName += "_" + columnName;
+            typedColumnName = columnTypedValue.getType().replace(':', '_').toUpperCase();
+            typedColumnName += "_" + cleanColumnName;
         }
 
-        manageColumnInsert(datawaveType, columnName, columnTypedValue, markings, columnVisibility);
+        manageColumnInsert(datawaveType, cleanColumnName, columnTypedValue, markings, columnVisibility);
         if (!typedColumnName.isEmpty() && !typedColumnName.startsWith("XS_STRING")) {
             manageColumnInsert(datawaveType, typedColumnName, columnTypedValue, markings, columnVisibility);
         }
@@ -118,8 +94,8 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
             this.columnValues.put(columnName, valuesSet);
             this.columnMarkingsMap.put(columnName, markings);
             this.columnColumnVisibilityMap.put(columnName, columnVisibility);
-        } else {
 
+        } else {
             if (datawaveType != null) {
                 if (columnName.startsWith("XS")) {
                     columnValues.get(columnName).add(datawaveType.getNormalizedValue());
@@ -132,7 +108,11 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
             }
             Markings<?> currMarkings = columnMarkingsMap.get(columnName);
 
-            if (!currMarkings.equals(markings)) {
+            if (currMarkings == null) {
+                // existing marking was null so we update with new one
+                columnMarkingsMap.put(columnName, markings);
+                columnColumnVisibilityMap.put(columnName, columnVisibility);
+            } else if (!currMarkings.equals(markings)) {
                 try {
                     Markings<?> combinedMarkings = markingFunctions.combine(currMarkings, markings);
 
@@ -181,10 +161,10 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
     }
 
     public Markings<?> getColumnMarkings(String columnName) {
-        columnName = columnName.replaceAll(" ", "_");
-        Markings<?> markings = null;
-        if (this.columnMarkingsMap.containsKey(columnName)) {
-            markings = this.columnMarkingsMap.get(columnName);
+        final String cleanColumnName = columnName.replace(' ', '_');
+        Markings<?> markings;
+        if (this.columnMarkingsMap.containsKey(cleanColumnName)) {
+            markings = this.columnMarkingsMap.get(cleanColumnName);
         } else {
             markings = this.columnMarkingsMap.get("_DEFAULT_");
         }
@@ -230,10 +210,10 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
     }
 
     public String getColumnVisibility(String columnName) {
-        columnName = columnName.replaceAll(" ", "_");
-        String columnVisibility = null;
-        if (this.columnColumnVisibilityMap.containsKey(columnName)) {
-            columnVisibility = this.columnColumnVisibilityMap.get(columnName);
+        final String cleanColumnName = columnName.replace(' ', '_');
+        String columnVisibility;
+        if (this.columnColumnVisibilityMap.containsKey(cleanColumnName)) {
+            columnVisibility = this.columnColumnVisibilityMap.get(cleanColumnName);
         } else {
             columnVisibility = this.columnColumnVisibilityMap.get("_DEFAULT_");
         }
@@ -242,10 +222,10 @@ public class CacheableQueryRowImpl extends CacheableQueryRow implements ObjectSi
 
     public Long getColumnTimestamp(String columnName) {
 
-        columnName = columnName.replaceAll(" ", "_");
+        final String cleanColumnName = columnName.replace(' ', '_');
         Long timestamp = null;
-        if (this.columnTimestampMap.containsKey(columnName)) {
-            timestamp = this.columnTimestampMap.get(columnName);
+        if (this.columnTimestampMap.containsKey(cleanColumnName)) {
+            timestamp = this.columnTimestampMap.get(cleanColumnName);
         } else {
             timestamp = this.columnTimestampMap.get("_DEFAULT_");
         }
